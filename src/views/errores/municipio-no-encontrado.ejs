@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Municipio no encontrado</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F4F3EE;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 500px;
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+    h1 { color: #0F6E56; margin: 0 0 12px; }
+    p { color: #5F5E5A; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Municipio no encontrado</h1>
+    <p><%= mensaje || 'El municipio al que intentás acceder no existe.' %></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<div class="container">
+  <a href="/" class="back-link">← Volver al inicio</a>
+
+  <div class="contenido-principal">
+    <div class="contenido-grid">
+
+      <article class="contenido-main nota-articulo">
+        <div class="nota-articulo-meta">
+          <% if (noticia.categoria_nombre) { %>
+            <a href="/categoria/<%= noticia.categoria_slug %>" class="cat-tag" style="background: <%= noticia.categoria_color %>;">
+              <%= noticia.categoria_nombre %>
+            </a>
+          <% } %>
+          <span class="nota-articulo-fecha">
+            <%= new Date(noticia.publicada_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+          </span>
+        </div>
+
+        <h1 class="nota-articulo-titulo"><%= noticia.titulo %></h1>
+
+        <% if (noticia.bajada) { %>
+          <p class="nota-articulo-bajada"><%= noticia.bajada %></p>
+        <% } %>
+
+        <% if (noticia.imagen_portada_url) { %>
+          <img src="<%= noticia.imagen_portada_url %>"
+               alt="<%= noticia.imagen_portada_alt || noticia.titulo %>"
+               class="nota-articulo-imagen">
+        <% } %>
+
+        <div class="nota-articulo-autor">
+          <div class="nota-autor-avatar">
+            <%= (noticia.autor_nombre || 'P').split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase() %>
+          </div>
+          <div>
+            <div class="nota-autor-nombre">Por <%= noticia.autor_nombre || 'Prensa Municipal' %></div>
+            <div class="nota-autor-meta">Redacción de <%= municipio.nombre %></div>
+          </div>
+        </div>
+
+        <div class="nota-articulo-contenido">
+          <%- noticia.contenido %>
+        </div>
+
+        <% if (encuestaEmbebida) { %>
+          <div class="encuesta-embebida-wrapper">
+            <%- include('../partials/encuesta-widget', { encuesta: encuestaEmbebida, yaVoto: yaVotoEmbebida, esCompacto: true }) %>
+          </div>
+        <% } %>
+
+        <div class="compartir">
+          <div class="compartir-label">¿Te gustó esta nota? Compartila</div>
+          <a href="https://wa.me/?text=<%= encodeURIComponent(noticia.titulo + ' ' + url) %>"
+             target="_blank" rel="noopener"
+             class="btn-compartir btn-whatsapp"
+             data-share="whatsapp" data-noticia="<%= noticia.id %>">
+            WhatsApp
+          </a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(url) %>"
+             target="_blank" rel="noopener"
+             class="btn-compartir btn-facebook"
+             data-share="facebook" data-noticia="<%= noticia.id %>">
+            Facebook
+          </a>
+          <a href="https://twitter.com/intent/tweet?url=<%= encodeURIComponent(url) %>&text=<%= encodeURIComponent(noticia.titulo) %>"
+             target="_blank" rel="noopener"
+             class="btn-compartir btn-twitter"
+             data-share="twitter" data-noticia="<%= noticia.id %>">
+            Twitter
+          </a>
+          <button class="btn-compartir btn-copiar" data-share="copy" data-url="<%= url %>" data-noticia="<%= noticia.id %>">
+            Copiar link
+          </button>
+        </div>
+
+        <% if (relacionadas && relacionadas.length > 0) { %>
+          <div class="seccion-header" style="margin-top: 40px;">
+            <h2 class="seccion-titulo">Te puede interesar</h2>
+            <div class="seccion-divisor"></div>
+          </div>
+          <div class="lista-noticias">
+            <% relacionadas.forEach(function(r) { %>
+              <a href="/noticias/<%= r.slug %>" class="nota-lista">
+                <% if (r.imagen_portada_url) { %>
+                  <div class="nota-lista-img" style="background-image: url('<%= r.imagen_portada_url %>')"></div>
+                <% } else { %>
+                  <div class="nota-lista-img nota-lista-img-placeholder"></div>
+                <% } %>
+                <div class="nota-lista-body">
+                  <% if (r.categoria_nombre) { %>
+                    <span class="cat-tag cat-tag-sm" style="background: <%= r.categoria_color %>"><%= r.categoria_nombre %></span>
+                  <% } %>
+                  <h3 class="nota-lista-titulo"><%= r.titulo %></h3>
+                </div>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </article>
+
+      <aside class="sidebar-publico">
+        <% if (encuestaSidebar) { %>
+          <%- include('../partials/encuesta-widget', { encuesta: encuestaSidebar, yaVoto: yaVotoSidebar, esCompacto: true }) %>
+        <% } %>
+
+        <% if (masLeidas && masLeidas.length > 0) { %>
+          <div class="sidebar-card">
+            <div class="sidebar-card-header">
+              <h3>📈 Más leídas</h3>
+            </div>
+            <ol class="ranking">
+              <% masLeidas.forEach(function(n, i) { %>
+                <li>
+                  <span class="ranking-num"><%= i + 1 %></span>
+                  <div class="ranking-content">
+                    <% if (n.categoria_nombre) { %>
+                      <span class="ranking-cat" style="color: <%= n.categoria_color %>">
+                        <%= n.categoria_nombre %>
+                      </span>
+                    <% } %>
+                    <a href="/noticias/<%= n.slug %>" class="ranking-titulo"><%= n.titulo %></a>
+                  </div>
+                </li>
+              <% }); %>
+            </ol>
+          </div>
+        <% } %>
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<script src="/js/encuesta.js" defer></script>

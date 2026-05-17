@@ -1,0 +1,126 @@
+<div class="page-header">
+  <div>
+    <a href="/admin/noticias" class="back-link">← Volver al listado</a>
+    <h1><%= noticia ? 'Editar nota' : 'Nueva nota' %></h1>
+  </div>
+</div>
+
+<form method="POST" action="<%= accion %>" class="form-noticia" id="form-noticia">
+  <div class="form-grid">
+    <div class="form-main">
+      <div class="card">
+        <div class="form-group">
+          <label class="label">Título *</label>
+          <input type="text" name="titulo" class="input" required maxlength="200"
+                 placeholder="Ej: Avanza la pavimentación de calle Belgrano"
+                 value="<%= noticia ? noticia.titulo : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="label">Bajada (resumen corto)</label>
+          <textarea name="bajada" class="textarea" rows="2" maxlength="300"
+                    placeholder="Resumen que aparece al compartir"><%= noticia ? noticia.bajada || '' : '' %></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Contenido *</label>
+          <div id="quill-editor"><%- noticia ? noticia.contenido : '' %></div>
+          <textarea name="contenido" id="contenido-hidden" style="display:none;" required><%= noticia ? noticia.contenido : '' %></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>SEO (opcional)</h3>
+        <p class="card-subtitle">Si lo dejás vacío, se usa el título y la bajada</p>
+        <div class="form-group">
+          <label class="label">Meta título</label>
+          <input type="text" name="meta_title" class="input" maxlength="200"
+                 value="<%= noticia ? noticia.meta_title || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="label">Meta descripción</label>
+          <textarea name="meta_description" class="textarea" rows="2" maxlength="300"><%= noticia ? noticia.meta_description || '' : '' %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-side">
+      <div class="card">
+        <h3>Publicación</h3>
+        <div class="form-group">
+          <label class="label">Estado</label>
+          <select name="estado" class="select">
+            <option value="borrador" <%= !noticia || noticia.estado === 'borrador' ? 'selected' : '' %>>Borrador</option>
+            <option value="publicada" <%= noticia && noticia.estado === 'publicada' ? 'selected' : '' %>>Publicada</option>
+            <option value="programada" <%= noticia && noticia.estado === 'programada' ? 'selected' : '' %>>Programada</option>
+            <option value="archivada" <%= noticia && noticia.estado === 'archivada' ? 'selected' : '' %>>Archivada</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Categoría</label>
+          <select name="categoria_id" class="select">
+            <option value="">— Sin categoría —</option>
+            <% categorias.forEach(function(c) { %>
+              <option value="<%= c.id %>" <%= noticia && noticia.categoria_id === c.id ? 'selected' : '' %>><%= c.nombre %></option>
+            <% }); %>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" name="destacada" <%= noticia && noticia.destacada ? 'checked' : '' %>>
+          <span>Marcar como destacada</span>
+        </label>
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border);">
+          <button type="submit" class="btn btn-primary btn-block">
+            <%= noticia ? 'Guardar cambios' : 'Crear nota' %>
+          </button>
+        </div>
+      </div>
+
+      <% if (encuestas && encuestas.length > 0) { %>
+        <div class="card">
+          <h3>Encuesta embebida</h3>
+          <p class="card-subtitle">Mostrá una encuesta dentro de esta nota</p>
+          <div class="form-group">
+            <select name="encuesta_id" class="select">
+              <option value="">— Sin encuesta —</option>
+              <% encuestas.forEach(function(e) { %>
+                <option value="<%= e.id %>" <%= noticia && noticia.encuesta_id === e.id ? 'selected' : '' %>><%= e.pregunta.slice(0, 60) %><%= e.pregunta.length > 60 ? '...' : '' %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="card">
+        <h3>Imagen de portada</h3>
+        <p class="card-subtitle">Aparece al compartir en WhatsApp y redes</p>
+        <div id="zona-imagen" class="zona-imagen <%= noticia && noticia.imagen_portada_url ? 'tiene-imagen' : '' %>" data-current="<%= noticia ? noticia.imagen_portada_url || '' : '' %>">
+          <% if (noticia && noticia.imagen_portada_url) { %>
+            <img src="<%= noticia.imagen_portada_url %>" alt="" class="imagen-preview">
+            <button type="button" class="btn btn-sm btn-cambiar">Cambiar imagen</button>
+          <% } else { %>
+            <div class="zona-imagen-vacia">
+              <span>📁</span>
+              <p>Arrastrá una imagen acá<br>o <strong>hacé clic para elegir</strong></p>
+            </div>
+          <% } %>
+          <input type="file" id="file-imagen" accept="image/*" style="display:none;">
+        </div>
+        <input type="hidden" name="imagen_portada_url" id="imagen-portada-url"
+               value="<%= noticia ? noticia.imagen_portada_url || '' : '' %>">
+        <div class="form-group" style="margin-top: 12px;">
+          <label class="label">Texto alternativo (accesibilidad)</label>
+          <input type="text" name="imagen_portada_alt" class="input"
+                 value="<%= noticia ? noticia.imagen_portada_alt || '' : '' %>"
+                 placeholder="Describí la imagen brevemente">
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- QUILL desde CDN -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script src="/js/editor-quill.js" defer></script>
+<script src="/js/upload-imagen.js" defer></script>

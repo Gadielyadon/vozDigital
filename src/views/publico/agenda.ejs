@@ -1,0 +1,69 @@
+<div class="container">
+  <a href="/" class="back-link">← Volver al inicio</a>
+
+  <div class="seccion-header" style="margin-top: 16px;">
+    <h1 class="seccion-titulo-grande">📅 Agenda de eventos</h1>
+    <p class="seccion-subtitulo">Próximas actividades de <%= municipio.nombre %></p>
+    <div class="seccion-divisor"></div>
+  </div>
+
+  <% if (eventos.length === 0) { %>
+    <div class="empty-state">
+      <h2>No hay eventos próximos</h2>
+      <p>Pronto vas a ver acá las próximas actividades.</p>
+    </div>
+  <% } else { %>
+    <div class="agenda-grid">
+      <% eventos.forEach(function(e) { %>
+        <a href="/agenda/<%= e.slug %>" class="agenda-card">
+          <% if (e.imagen_url) { %>
+            <div class="agenda-card-img" style="background-image: url('<%= e.imagen_url %>')"></div>
+          <% } else { %>
+            <div class="agenda-card-img agenda-card-img-placeholder"></div>
+          <% } %>
+          <div class="agenda-card-fecha">
+            <div class="agenda-fecha-dia"><%= new Date(e.fecha_inicio).getDate() %></div>
+            <div class="agenda-fecha-mes"><%= new Date(e.fecha_inicio).toLocaleDateString('es-AR', { month: 'short' }).toUpperCase() %></div>
+          </div>
+          <div class="agenda-card-body">
+            <% if (e.tipo) { %>
+              <span class="agenda-tipo-tag tipo-<%= e.tipo %>"><%= e.tipo %></span>
+            <% } %>
+            <h2 class="agenda-card-titulo"><%= e.titulo %></h2>
+            <div class="agenda-card-info">
+              <span>🕐 <%= new Date(e.fecha_inicio).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) %></span>
+              <% if (e.ubicacion) { %><span>📍 <%= e.ubicacion %></span><% } %>
+            </div>
+            <% if (e.descripcion) { %>
+              <p class="agenda-card-desc"><%= e.descripcion.slice(0, 150) %><%= e.descripcion.length > 150 ? '...' : '' %></p>
+            <% } %>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (eventosPasados && eventosPasados.length > 0) { %>
+    <div class="seccion-header" style="margin-top: 50px;">
+      <h2 class="seccion-titulo">Eventos recientes</h2>
+      <div class="seccion-divisor"></div>
+    </div>
+    <div class="agenda-grid agenda-grid-pasados">
+      <% eventosPasados.forEach(function(e) { %>
+        <a href="/agenda/<%= e.slug %>" class="agenda-card agenda-card-pasado">
+          <% if (e.imagen_url) { %>
+            <div class="agenda-card-img" style="background-image: url('<%= e.imagen_url %>')"></div>
+          <% } else { %>
+            <div class="agenda-card-img agenda-card-img-placeholder"></div>
+          <% } %>
+          <div class="agenda-card-body">
+            <h3 class="agenda-card-titulo"><%= e.titulo %></h3>
+            <div class="agenda-card-info">
+              <span>📅 <%= new Date(e.fecha_inicio).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+            </div>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

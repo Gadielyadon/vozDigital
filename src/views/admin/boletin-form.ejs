@@ -1,0 +1,227 @@
+<div class="page-header">
+  <div>
+    <a href="/admin/boletin" class="back-link">← Volver al boletín</a>
+    <h1><%= documento ? 'Editar documento' : 'Nuevo documento' %></h1>
+  </div>
+</div>
+
+<form method="POST" action="<%= accion %>" class="form-noticia" id="form-boletin">
+  <div class="form-grid">
+    <div class="form-main">
+      <div class="card">
+        <div class="form-grid-3-mini">
+          <div class="form-group">
+            <label class="label">Tipo *</label>
+            <select name="tipo" class="select" required>
+              <option value="ordenanza" <%= !documento || documento.tipo === 'ordenanza' ? 'selected' : '' %>>Ordenanza</option>
+              <option value="decreto" <%= documento && documento.tipo === 'decreto' ? 'selected' : '' %>>Decreto</option>
+              <option value="resolucion" <%= documento && documento.tipo === 'resolucion' ? 'selected' : '' %>>Resolución</option>
+              <option value="convocatoria" <%= documento && documento.tipo === 'convocatoria' ? 'selected' : '' %>>Convocatoria</option>
+              <option value="licitacion" <%= documento && documento.tipo === 'licitacion' ? 'selected' : '' %>>Licitación</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label">Número *</label>
+            <input type="text" name="numero" class="input" required maxlength="50" placeholder="Ej: 1245/2026"
+                   value="<%= documento ? documento.numero : '' %>">
+          </div>
+          <div class="form-group">
+            <label class="label">Año *</label>
+            <input type="number" name="año" class="input" required min="1900" max="2100"
+                   value="<%= documento ? documento.año : new Date().getFullYear() %>">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Asunto *</label>
+          <input type="text" name="asunto" class="input" required maxlength="300"
+                 placeholder="Ej: Reglamentación del comercio ambulante en zona céntrica"
+                 value="<%= documento ? documento.asunto : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="label">Descripción / resumen (opcional)</label>
+          <textarea name="descripcion" class="textarea" rows="4" maxlength="1000"
+                    placeholder="Resumen breve del contenido del documento..."><%= documento ? documento.descripcion || '' : '' %></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Fecha de publicación *</label>
+          <input type="date" name="fecha_publicacion" class="input" required
+                 value="<%= documento && documento.fecha_publicacion ? documento.fecha_publicacion.slice(0,10) : new Date().toISOString().slice(0,10) %>">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-side">
+      <div class="card">
+        <h3>Archivo PDF *</h3>
+        <p class="card-subtitle">Máximo 10 MB</p>
+
+        <div id="zona-pdf" class="zona-imagen <%= documento && documento.archivo_url ? 'tiene-imagen' : '' %>">
+          <% if (documento && documento.archivo_url) { %>
+            <div class="pdf-actual">
+              <div class="pdf-icon-grande">📄</div>
+              <div>
+                <div class="pdf-nombre"><%= documento.archivo_nombre || 'Documento.pdf' %></div>
+                <% if (documento.archivo_tamaño) { %>
+                  <div class="pdf-size"><%= (documento.archivo_tamaño / 1024).toFixed(0) %> KB</div>
+                <% } %>
+                <a href="<%= documento.archivo_url %>" target="_blank" class="btn btn-sm" style="margin-top: 8px;">Ver PDF</a>
+                <button type="button" class="btn btn-sm" id="btn-cambiar-pdf" style="margin-top: 8px;">Cambiar PDF</button>
+              </div>
+            </div>
+          <% } else { %>
+            <div class="zona-imagen-vacia">
+              <span>📄</span>
+              <p>Arrastrá el PDF acá<br>o <strong>hacé clic para elegir</strong></p>
+              <small>Máximo 10 MB</small>
+            </div>
+          <% } %>
+          <input type="file" id="file-pdf" accept="application/pdf" style="display:none;">
+        </div>
+
+        <div id="pdf-uploading" style="display:none; padding: 16px; text-align: center; background: var(--color-bg-secondary); border-radius: 8px; margin-top: 8px;">
+          <div style="font-size: 14px; color: var(--color-text-secondary);">⏳ Subiendo PDF...</div>
+          <div id="pdf-progress" style="margin-top: 6px; height: 4px; background: var(--color-border); border-radius: 2px; overflow: hidden;">
+            <div id="pdf-progress-bar" style="height: 100%; background: var(--color-primary); width: 0%; transition: width 0.3s;"></div>
+          </div>
+        </div>
+
+        <div id="pdf-error" style="display:none; padding: 10px; background: rgba(226,75,74,0.1); color: #E24B4A; border-radius: 8px; margin-top: 8px; font-size: 13px;"></div>
+
+        <input type="hidden" name="archivo_url" id="archivo-url" value="<%= documento ? documento.archivo_url || '' : '' %>" required>
+        <input type="hidden" name="archivo_nombre" id="archivo-nombre" value="<%= documento ? documento.archivo_nombre || '' : '' %>">
+        <input type="hidden" name="archivo_tamaño" id="archivo-tamano" value="<%= documento ? documento.archivo_tamaño || '' : '' %>">
+      </div>
+
+      <div class="card">
+        <h3>Estado</h3>
+        <div class="form-group">
+          <select name="estado" class="select">
+            <option value="vigente" <%= !documento || documento.estado === 'vigente' ? 'selected' : '' %>>Vigente</option>
+            <option value="modificado" <%= documento && documento.estado === 'modificado' ? 'selected' : '' %>>Modificado</option>
+            <option value="derogado" <%= documento && documento.estado === 'derogado' ? 'selected' : '' %>>Derogado</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Categoría temática (opcional)</label>
+          <input type="text" name="categoria" class="input" maxlength="100"
+                 placeholder="Ej: Tránsito, Comercio, Salud..."
+                 value="<%= documento ? documento.categoria || '' : '' %>">
+        </div>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border);">
+          <button type="submit" class="btn btn-primary btn-block">
+            <%= documento ? 'Guardar cambios' : 'Publicar documento' %>
+          </button>
+
+          <% if (documento) { %>
+            <button type="submit" form="form-eliminar-doc" class="btn btn-danger btn-block" style="margin-top: 8px;"
+                    onclick="return confirm('¿Eliminar este documento?')">
+              🗑 Eliminar
+            </button>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (documento) { %>
+  <form id="form-eliminar-doc" method="POST" action="/admin/boletin/<%= documento.id %>?_method=DELETE" style="display:none;"></form>
+<% } %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const zonaPdf = document.getElementById('zona-pdf');
+  const filePdf = document.getElementById('file-pdf');
+  const btnCambiar = document.getElementById('btn-cambiar-pdf');
+  const uploading = document.getElementById('pdf-uploading');
+  const errorEl = document.getElementById('pdf-error');
+  const inputUrl = document.getElementById('archivo-url');
+  const inputNombre = document.getElementById('archivo-nombre');
+  const inputTamano = document.getElementById('archivo-tamano');
+
+  function abrirSelector(e) {
+    if (e) e.preventDefault();
+    filePdf.click();
+  }
+
+  zonaPdf.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+    abrirSelector(e);
+  });
+
+  if (btnCambiar) btnCambiar.addEventListener('click', abrirSelector);
+
+  filePdf.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.type !== 'application/pdf') {
+      errorEl.textContent = 'El archivo debe ser un PDF';
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      errorEl.textContent = 'El archivo no puede superar los 10 MB';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    errorEl.style.display = 'none';
+    uploading.style.display = 'block';
+
+    const fd = new FormData();
+    fd.append('pdf', file);
+
+    try {
+      const res = await fetch('/api/upload-pdf', { method: 'POST', body: fd });
+      const data = await res.json();
+
+      uploading.style.display = 'none';
+
+      if (!res.ok) throw new Error(data.error || 'Error al subir');
+
+      inputUrl.value = data.url;
+      inputNombre.value = data.nombre;
+      inputTamano.value = data.tamaño;
+
+      zonaPdf.innerHTML = `
+        <div class="pdf-actual">
+          <div class="pdf-icon-grande">📄</div>
+          <div>
+            <div class="pdf-nombre">${data.nombre}</div>
+            <div class="pdf-size">${(data.tamaño / 1024).toFixed(0)} KB</div>
+            <a href="${data.url}" target="_blank" class="btn btn-sm" style="margin-top: 8px;">Ver PDF</a>
+            <button type="button" class="btn btn-sm" id="btn-cambiar-pdf-2" style="margin-top: 8px;">Cambiar</button>
+          </div>
+        </div>
+      `;
+      zonaPdf.classList.add('tiene-imagen');
+      document.getElementById('btn-cambiar-pdf-2').addEventListener('click', abrirSelector);
+
+    } catch (err) {
+      uploading.style.display = 'none';
+      errorEl.textContent = err.message;
+      errorEl.style.display = 'block';
+    }
+  });
+
+  // Drag & drop
+  ['dragenter', 'dragover'].forEach(ev => {
+    zonaPdf.addEventListener(ev, e => { e.preventDefault(); zonaPdf.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    zonaPdf.addEventListener(ev, e => { e.preventDefault(); zonaPdf.classList.remove('dragover'); });
+  });
+  zonaPdf.addEventListener('drop', e => {
+    if (e.dataTransfer.files.length) {
+      filePdf.files = e.dataTransfer.files;
+      filePdf.dispatchEvent(new Event('change'));
+    }
+  });
+});
+</script>

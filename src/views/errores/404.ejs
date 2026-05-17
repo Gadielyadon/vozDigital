@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>404 · <%= typeof municipio !== 'undefined' && municipio ? municipio.nombre : 'Diario' %></title>
+  <link rel="stylesheet" href="/css/publico.css">
+</head>
+<body>
+  <% if (typeof municipio !== 'undefined' && municipio) { %>
+    <%- include('../partials/header-publico', { categorias: [] }) %>
+  <% } %>
+  <main class="container">
+    <div class="empty-state" style="padding: 80px 20px;">
+      <h2>Página no encontrada</h2>
+      <p>La nota o página que buscás no existe o fue eliminada.</p>
+      <a href="/" class="btn btn-primary" style="margin-top: 20px;">Volver al inicio</a>
+    </div>
+  </main>
+</body>
+</html>

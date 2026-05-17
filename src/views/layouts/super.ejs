@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/css/super.css">
+</head>
+<body class="super-body">
+  <header class="super-header">
+    <div class="super-header-inner">
+      <a href="/super" class="super-brand">
+        <span class="super-logo">⚡</span>
+        <div>
+          <div class="super-title">Superadmin</div>
+          <div class="super-subtitle">Diario Municipal SaaS</div>
+        </div>
+      </a>
+      <nav class="super-nav">
+        <a href="/super" class="<%= url === '/super' ? 'activo' : '' %>">Municipios</a>
+        <a href="/super/auditoria" class="<%= url === '/super/auditoria' ? 'activo' : '' %>">Auditoría</a>
+      </nav>
+      <div class="super-user">
+        <div class="super-user-avatar">
+          <%= superadmin.nombre.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase() %>
+        </div>
+        <div class="super-user-info">
+          <div class="super-user-name"><%= superadmin.nombre %></div>
+        </div>
+        <a href="/super/logout" class="super-logout" title="Salir">↪</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="super-main">
+    <% if (flash.success && flash.success.length) { %>
+      <div class="alert alert-success"><%= flash.success[0] %></div>
+    <% } %>
+    <% if (flash.error && flash.error.length) { %>
+      <div class="alert alert-error"><%= flash.error[0] %></div>
+    <% } %>
+    <%- body %>
+  </main>
+</body>
+</html>

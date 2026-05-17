@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/css/admin.css">
+  <style>
+    :root { --color-primary: <%= municipio.color_principal || '#0F6E56' %>; }
+  </style>
+</head>
+<body class="login-body">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo"><%= municipio.nombre[0].toUpperCase() %></div>
+        <h1><%= municipio.nombre %></h1>
+        <p>Panel de gestión del portal</p>
+      </div>
+
+      <% if (flash.error && flash.error.length) { %>
+        <div class="alert alert-error"><%= flash.error[0] %></div>
+      <% } %>
+      <% if (flash.success && flash.success.length) { %>
+        <div class="alert alert-success"><%= flash.success[0] %></div>
+      <% } %>
+
+      <form method="POST" action="/auth/login">
+        <div class="form-group">
+          <label class="label">Email</label>
+          <input type="email" name="email" class="input" required autofocus
+                 placeholder="prensa@municipio.gob.ar">
+        </div>
+        <div class="form-group">
+          <label class="label">Contraseña</label>
+          <input type="password" name="password" class="input" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+      </form>
+    </div>
+    <p class="login-footer">© <%= new Date().getFullYear() %> <%= municipio.nombre %> Hoy</p>
+  </div>
+</body>
+</html>

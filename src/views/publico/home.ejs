@@ -1,0 +1,165 @@
+<div class="container">
+
+  <% if (destacada || secundarias.length > 0) { %>
+    <section class="hero-zone">
+      <div class="hero-label">DESTACADO</div>
+
+      <div class="hero-grid">
+        <% if (destacada) { %>
+          <a href="/noticias/<%= destacada.slug %>" class="hero-principal">
+            <% if (destacada.imagen_portada_url) { %>
+              <div class="hero-img" style="background-image: url('<%= destacada.imagen_portada_url %>')"></div>
+            <% } else { %>
+              <div class="hero-img hero-img-placeholder"></div>
+            <% } %>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <% if (destacada.categoria_nombre) { %>
+                <span class="cat-tag" style="background: <%= destacada.categoria_color %>">
+                  <%= destacada.categoria_nombre %>
+                </span>
+              <% } %>
+              <h1 class="hero-titulo"><%= destacada.titulo %></h1>
+              <% if (destacada.bajada) { %>
+                <p class="hero-bajada"><%= destacada.bajada %></p>
+              <% } %>
+              <div class="hero-fecha">
+                <%= new Date(destacada.publicada_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+              </div>
+            </div>
+          </a>
+        <% } %>
+
+        <% if (secundarias.length > 0) { %>
+          <div class="hero-secundarias">
+            <% secundarias.forEach(function(s) { %>
+              <a href="/noticias/<%= s.slug %>" class="hero-sec">
+                <% if (s.imagen_portada_url) { %>
+                  <div class="hero-sec-img" style="background-image: url('<%= s.imagen_portada_url %>')"></div>
+                <% } else { %>
+                  <div class="hero-sec-img hero-img-placeholder"></div>
+                <% } %>
+                <div class="hero-sec-overlay"></div>
+                <div class="hero-sec-content">
+                  <% if (s.categoria_nombre) { %>
+                    <span class="cat-tag cat-tag-sm" style="background: <%= s.categoria_color %>">
+                      <%= s.categoria_nombre %>
+                    </span>
+                  <% } %>
+                  <h3 class="hero-sec-titulo"><%= s.titulo %></h3>
+                </div>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="contenido-principal">
+    <div class="contenido-grid">
+
+      <div class="contenido-main">
+        <div class="seccion-header">
+          <h2 class="seccion-titulo">Últimas noticias</h2>
+          <div class="seccion-divisor"></div>
+        </div>
+
+        <% if (noticias.length === 0 && !destacada && secundarias.length === 0) { %>
+          <div class="empty-state">
+            <h2>Aún no hay noticias publicadas</h2>
+            <p>Próximamente verás acá las últimas novedades de <%= municipio.nombre %>.</p>
+          </div>
+        <% } else if (noticias.length === 0) { %>
+          <p class="empty-mini-publico">No hay más noticias por ahora.</p>
+        <% } else { %>
+          <div class="lista-noticias">
+            <% noticias.forEach(function(n) { %>
+              <a href="/noticias/<%= n.slug %>" class="nota-lista">
+                <% if (n.imagen_portada_url) { %>
+                  <div class="nota-lista-img" style="background-image: url('<%= n.imagen_portada_url %>')"></div>
+                <% } else { %>
+                  <div class="nota-lista-img nota-lista-img-placeholder"></div>
+                <% } %>
+                <div class="nota-lista-body">
+                  <div class="nota-lista-meta">
+                    <% if (n.categoria_nombre) { %>
+                      <span class="cat-tag cat-tag-sm" style="background: <%= n.categoria_color %>">
+                        <%= n.categoria_nombre %>
+                      </span>
+                    <% } %>
+                    <span class="nota-lista-fecha">
+                      <%= new Date(n.publicada_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) %>
+                    </span>
+                  </div>
+                  <h3 class="nota-lista-titulo"><%= n.titulo %></h3>
+                  <% if (n.bajada) { %>
+                    <p class="nota-lista-bajada"><%= n.bajada %></p>
+                  <% } %>
+                </div>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <aside class="sidebar-publico">
+        <% if (encuestaDestacada) { %>
+          <%- include('../partials/encuesta-widget', { encuesta: encuestaDestacada, yaVoto, esCompacto: true }) %>
+        <% } %>
+
+        <% if (typeof proximosEventos !== 'undefined' && proximosEventos.length > 0) { %>
+          <div class="sidebar-card">
+            <div class="sidebar-card-header">
+              <h3>📅 Próximos eventos</h3>
+            </div>
+            <div class="sidebar-eventos">
+              <% proximosEventos.forEach(function(e) { %>
+                <a href="/agenda/<%= e.slug %>" class="sidebar-evento">
+                  <div class="sidebar-evento-fecha">
+                    <div class="sidebar-evento-dia"><%= new Date(e.fecha_inicio).getDate() %></div>
+                    <div class="sidebar-evento-mes"><%= new Date(e.fecha_inicio).toLocaleDateString('es-AR', { month: 'short' }).toUpperCase() %></div>
+                  </div>
+                  <div class="sidebar-evento-info">
+                    <div class="sidebar-evento-titulo"><%= e.titulo %></div>
+                    <% if (e.ubicacion) { %>
+                      <div class="sidebar-evento-lugar">📍 <%= e.ubicacion %></div>
+                    <% } %>
+                  </div>
+                </a>
+              <% }); %>
+            </div>
+            <a href="/agenda" class="sidebar-link-mas">Ver agenda completa →</a>
+          </div>
+        <% } %>
+
+        <% if (masLeidas && masLeidas.length > 0) { %>
+          <div class="sidebar-card">
+            <div class="sidebar-card-header">
+              <h3>📈 Más leídas</h3>
+            </div>
+            <ol class="ranking">
+              <% masLeidas.forEach(function(n, i) { %>
+                <li>
+                  <span class="ranking-num"><%= i + 1 %></span>
+                  <div class="ranking-content">
+                    <% if (n.categoria_nombre) { %>
+                      <span class="ranking-cat" style="color: <%= n.categoria_color %>">
+                        <%= n.categoria_nombre %>
+                      </span>
+                    <% } %>
+                    <a href="/noticias/<%= n.slug %>" class="ranking-titulo"><%= n.titulo %></a>
+                  </div>
+                </li>
+              <% }); %>
+            </ol>
+          </div>
+        <% } %>
+      </aside>
+
+    </div>
+  </section>
+
+</div>
+
+<script src="/js/encuesta.js" defer></script>

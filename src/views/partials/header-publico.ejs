@@ -1,0 +1,33 @@
+<header class="site-header">
+  <div class="container site-header-inner">
+    <a href="/" class="site-brand">
+      <% if (municipio.logo_url) { %>
+        <img src="<%= municipio.logo_url %>" alt="<%= municipio.nombre %>" class="site-logo-img">
+      <% } else { %>
+        <div class="site-logo"><%= municipio.nombre[0].toUpperCase() %></div>
+      <% } %>
+      <div>
+        <div class="site-title"><%= municipio.nombre %><% if (municipio.tipo_portal === 'municipio') { %> Hoy<% } %></div>
+        <% if (municipio.slogan) { %>
+          <div class="site-subtitle"><%= municipio.slogan %></div>
+        <% } else { %>
+          <div class="site-subtitle">
+            <% if (municipio.tipo_portal === 'municipio') { %>Portal oficial del Municipio de <%= municipio.nombre %><% } else { %>Portal oficial<% } %>
+          </div>
+        <% } %>
+      </div>
+    </a>
+  </div>
+  <div class="categorias-bar">
+    <div class="container">
+      <div class="categorias-list">
+        <a href="/" class="categoria-chip <%= url === '/' ? 'activa' : '' %>">Inicio</a>
+        <% (typeof categorias !== 'undefined' ? categorias : []).forEach(function(c) { %>
+          <a href="/categoria/<%= c.slug %>" class="categoria-chip <%= url === '/categoria/' + c.slug ? 'activa' : '' %>">
+            <%= c.nombre %>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</header>

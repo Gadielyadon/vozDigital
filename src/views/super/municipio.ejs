@@ -1,0 +1,225 @@
+<a href="/super" class="back-link">← Volver a municipios</a>
+
+<div class="super-page-header">
+  <div style="display: flex; align-items: center; gap: 16px;">
+    <% if (info.logo_url) { %>
+      <img src="<%= info.logo_url %>" alt="" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover;">
+    <% } else { %>
+      <div style="width: 56px; height: 56px; border-radius: 50%; background: <%= info.color_principal || '#0F6E56' %>; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px;">
+        <%= info.nombre[0].toUpperCase() %>
+      </div>
+    <% } %>
+    <div>
+      <h1><%= info.nombre %></h1>
+      <p class="page-subtitle">
+        <%= info.tipo_portal %> · /<%= slug %>
+        · <a href="http://localhost:3002" target="_blank" style="color: var(--super-primary);">Ver portal →</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTA DE PASSWORD TEMPORAL -->
+<% if (passwordTemporal) { %>
+  <div class="password-alert">
+    <div class="password-alert-header">
+      <span class="password-alert-icon">🔑</span>
+      <div>
+        <strong>
+          <% if (passwordTemporal.tipo === 'creacion') { %>
+            ✅ Usuario creado: <%= passwordTemporal.nombre %>
+          <% } else { %>
+            🔄 Contraseña reseteada para: <%= passwordTemporal.nombre %>
+          <% } %>
+        </strong>
+        <div class="password-alert-email"><%= passwordTemporal.email %></div>
+      </div>
+    </div>
+
+    <div class="password-display">
+      <div class="password-label">Contraseña temporal:</div>
+      <div class="password-box" id="passwordBox">
+        <code id="passwordValue"><%= passwordTemporal.password %></code>
+        <button type="button" class="btn-copy" onclick="copiarPassword()" id="btnCopy">📋 Copiar</button>
+      </div>
+    </div>
+
+    <div class="password-alert-warning">
+      ⚠️ <strong>IMPORTANTE:</strong> copiá la contraseña ahora. Por seguridad no se va a poder ver de nuevo.
+      Pasásela al usuario por un canal seguro (WhatsApp, email).
+    </div>
+  </div>
+
+  <script>
+    function copiarPassword() {
+      const valor = document.getElementById('passwordValue').textContent;
+      navigator.clipboard.writeText(valor).then(() => {
+        const btn = document.getElementById('btnCopy');
+        const original = btn.textContent;
+        btn.textContent = '✓ Copiado';
+        btn.classList.add('btn-copy-ok');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('btn-copy-ok');
+        }, 2500);
+      });
+    }
+  </script>
+<% } %>
+
+<div class="super-grid">
+
+  <!-- MÓDULOS -->
+  <div class="super-card">
+    <div class="super-card-header">
+      <h3>📦 Módulos</h3>
+      <p class="card-subtitle">Activá o desactiva las funcionalidades del portal</p>
+    </div>
+    <div class="modulos-lista">
+      <% modulos.forEach(function(m) { %>
+        <form method="POST" action="/super/municipios/<%= slug %>/modulos/<%= m.clave %>" class="modulo-row">
+          <div class="modulo-info">
+            <div class="modulo-icono"><%= m.icono || '◆' %></div>
+            <div>
+              <div class="modulo-nombre"><%= m.nombre %></div>
+              <div class="modulo-desc"><%= m.descripcion %></div>
+              <% if (m.activo === 1 && m.activado_at) { %>
+                <div class="modulo-fecha">Activado el <%= new Date(m.activado_at).toLocaleDateString('es-AR') %></div>
+              <% } %>
+            </div>
+          </div>
+          <input type="hidden" name="activo" value="<%= m.activo === 1 ? '0' : '1' %>">
+          <button type="submit" class="switch <%= m.activo === 1 ? 'switch-on' : 'switch-off' %>" title="<%= m.activo === 1 ? 'Click para desactivar' : 'Click para activar' %>">
+            <span class="switch-thumb"></span>
+            <span class="switch-text"><%= m.activo === 1 ? 'ON' : 'OFF' %></span>
+          </button>
+        </form>
+      <% }); %>
+    </div>
+  </div>
+
+  <!-- USUARIOS -->
+  <div class="super-card">
+    <div class="super-card-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <h3>👥 Usuarios del municipio</h3>
+        <p class="card-subtitle">Acceden al panel admin · <%= usuarios.length %> usuarios</p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="abrirCrearUsuario()">+ Crear usuario</button>
+    </div>
+
+    <!-- FORM CREAR USUARIO (oculto por defecto) -->
+    <div id="formCrearUsuario" class="form-crear-usuario" style="display: none;">
+      <h4>Crear nuevo usuario</h4>
+      <form method="POST" action="/super/municipios/<%= slug %>/usuarios">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="label">Nombre completo *</label>
+            <input type="text" name="nombre" class="input" required maxlength="100" placeholder="María Pérez">
+          </div>
+          <div class="form-group">
+            <label class="label">Email *</label>
+            <input type="email" name="email" class="input" required placeholder="maria@municipio.gob.ar">
+          </div>
+          <div class="form-group">
+            <label class="label">Rol *</label>
+            <select name="rol" class="input" required>
+              <option value="admin">Administrador</option>
+              <option value="prensa" selected>Prensa</option>
+              <option value="intendente">Intendente</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <button type="submit" class="btn btn-primary">Crear usuario</button>
+          <button type="button" class="btn" onclick="cerrarCrearUsuario()">Cancelar</button>
+        </div>
+        <p class="form-hint">⚙ Se va a generar una contraseña aleatoria automáticamente</p>
+      </form>
+    </div>
+
+    <table class="tabla">
+      <thead>
+        <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th style="width: 280px;">Acciones</th></tr>
+      </thead>
+      <tbody>
+        <% usuarios.forEach(function(u) { %>
+          <tr>
+            <td><%= u.nombre %></td>
+            <td style="font-size: 12px; color: var(--super-text-secondary);"><%= u.email %></td>
+            <td><span class="badge"><%= u.rol %></span></td>
+            <td>
+              <% if (u.activo === 1) { %>
+                <span class="badge badge-success">Activo</span>
+              <% } else { %>
+                <span class="badge badge-muted">Suspendido</span>
+              <% } %>
+            </td>
+            <td style="font-size: 12px; color: var(--super-text-secondary);">
+              <%= u.ultimo_acceso ? new Date(u.ultimo_acceso).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Nunca' %>
+            </td>
+            <td>
+              <div class="user-actions">
+                <form method="POST" action="/super/municipios/<%= slug %>/usuarios/<%= u.id %>/reset-password" style="display:inline;" onsubmit="return confirm('¿Resetear contraseña de <%= u.email %>?\\n\\nLa contraseña actual quedará invalidada.')">
+                  <button type="submit" class="btn-mini" title="Resetear contraseña">🔑 Reset</button>
+                </form>
+                <form method="POST" action="/super/municipios/<%= slug %>/usuarios/<%= u.id %>/toggle" style="display:inline;">
+                  <button type="submit" class="btn-mini" title="<%= u.activo === 1 ? 'Suspender' : 'Activar' %>">
+                    <%= u.activo === 1 ? '⏸ Suspender' : '▶ Activar' %>
+                  </button>
+                </form>
+                <form method="POST" action="/super/municipios/<%= slug %>/usuarios/<%= u.id %>/delete" style="display:inline;" onsubmit="return confirm('¿Eliminar usuario <%= u.email %>?\\n\\nEsta acción no se puede deshacer.')">
+                  <button type="submit" class="btn-mini btn-mini-danger" title="Eliminar">🗑 Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AUDITORÍA -->
+  <div class="super-card">
+    <div class="super-card-header">
+      <h3>📋 Actividad reciente</h3>
+      <p class="card-subtitle">Últimos cambios hechos a este municipio</p>
+    </div>
+    <% if (auditoria.length === 0) { %>
+      <p class="empty-mini">Sin actividad registrada todavía.</p>
+    <% } else { %>
+      <table class="tabla">
+        <thead>
+          <tr><th>Fecha</th><th>Admin</th><th>Acción</th><th>Detalle</th></tr>
+        </thead>
+        <tbody>
+          <% auditoria.forEach(function(e) { %>
+            <tr>
+              <td style="font-size: 12px;"><%= new Date(e.created_at).toLocaleString('es-AR') %></td>
+              <td><%= e.admin_nombre || 'Sistema' %></td>
+              <td><span class="badge"><%= e.accion %></span></td>
+              <td style="font-size: 12px; color: var(--super-text-secondary);">
+                <% if (e.detalle) { try { %>
+                  <%= JSON.stringify(JSON.parse(e.detalle)) %>
+                <% } catch(_) { %>
+                  <%= e.detalle %>
+                <% } } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+</div>
+
+<script>
+function abrirCrearUsuario() {
+  document.getElementById('formCrearUsuario').style.display = 'block';
+  document.querySelector('#formCrearUsuario input[name="nombre"]').focus();
+}
+function cerrarCrearUsuario() {
+  document.getElementById('formCrearUsuario').style.display = 'none';
+}
+</script>

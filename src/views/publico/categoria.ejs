@@ -1,0 +1,76 @@
+<div class="container">
+  <a href="/" class="back-link">← Volver al inicio</a>
+
+  <div class="categoria-header" style="border-color: <%= categoria.color %>;">
+    <span class="cat-tag" style="background: <%= categoria.color %>;"><%= categoria.nombre %></span>
+    <h1>Noticias de <%= categoria.nombre %></h1>
+  </div>
+
+  <section class="contenido-principal">
+    <div class="contenido-grid">
+
+      <div class="contenido-main">
+        <% if (noticias.length === 0) { %>
+          <div class="empty-state">
+            <h2>Aún no hay noticias en esta categoría</h2>
+          </div>
+        <% } else { %>
+          <div class="lista-noticias">
+            <% noticias.forEach(function(n) { %>
+              <a href="/noticias/<%= n.slug %>" class="nota-lista">
+                <% if (n.imagen_portada_url) { %>
+                  <div class="nota-lista-img" style="background-image: url('<%= n.imagen_portada_url %>')"></div>
+                <% } else { %>
+                  <div class="nota-lista-img nota-lista-img-placeholder"></div>
+                <% } %>
+                <div class="nota-lista-body">
+                  <div class="nota-lista-meta">
+                    <span class="nota-lista-fecha">
+                      <%= new Date(n.publicada_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) %>
+                    </span>
+                  </div>
+                  <h3 class="nota-lista-titulo"><%= n.titulo %></h3>
+                  <% if (n.bajada) { %>
+                    <p class="nota-lista-bajada"><%= n.bajada %></p>
+                  <% } %>
+                </div>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <aside class="sidebar-publico">
+        <% if (encuestaDestacada) { %>
+          <%- include('../partials/encuesta-widget', { encuesta: encuestaDestacada, yaVoto, esCompacto: true }) %>
+        <% } %>
+
+        <% if (masLeidas && masLeidas.length > 0) { %>
+          <div class="sidebar-card">
+            <div class="sidebar-card-header">
+              <h3>📈 Más leídas</h3>
+            </div>
+            <ol class="ranking">
+              <% masLeidas.forEach(function(n, i) { %>
+                <li>
+                  <span class="ranking-num"><%= i + 1 %></span>
+                  <div class="ranking-content">
+                    <% if (n.categoria_nombre) { %>
+                      <span class="ranking-cat" style="color: <%= n.categoria_color %>">
+                        <%= n.categoria_nombre %>
+                      </span>
+                    <% } %>
+                    <a href="/noticias/<%= n.slug %>" class="ranking-titulo"><%= n.titulo %></a>
+                  </div>
+                </li>
+              <% }); %>
+            </ol>
+          </div>
+        <% } %>
+      </aside>
+
+    </div>
+  </section>
+</div>
+
+<script src="/js/encuesta.js" defer></script>

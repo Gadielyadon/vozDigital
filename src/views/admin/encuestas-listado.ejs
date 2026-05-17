@@ -1,0 +1,70 @@
+<div class="page-header listado-header">
+  <div>
+    <h1>Encuestas</h1>
+    <p class="page-subtitle">Total: <%= contadores.todas %> encuestas</p>
+  </div>
+  <a href="/admin/encuestas/nueva" class="btn btn-primary">+ Nueva encuesta</a>
+</div>
+
+<div class="tabs">
+  <a href="?estado=todas" class="<%= estadoActual === 'todas' ? 'activo' : '' %>">Todas (<%= contadores.todas %>)</a>
+  <a href="?estado=activa" class="<%= estadoActual === 'activa' ? 'activo' : '' %>">Activas (<%= contadores.activa %>)</a>
+  <a href="?estado=cerrada" class="<%= estadoActual === 'cerrada' ? 'activo' : '' %>">Cerradas (<%= contadores.cerrada %>)</a>
+  <a href="?estado=borrador" class="<%= estadoActual === 'borrador' ? 'activo' : '' %>">Borradores (<%= contadores.borrador %>)</a>
+</div>
+
+<% if (encuestas.length === 0) { %>
+  <div class="empty-state">
+    <h3>No hay encuestas en esta sección</h3>
+    <p>Las encuestas son una forma genial de involucrar a tus vecinos.</p>
+    <a href="/admin/encuestas/nueva" class="btn btn-primary" style="margin-top: 16px;">Crear primera encuesta</a>
+  </div>
+<% } else { %>
+  <div class="encuestas-grid">
+    <% encuestas.forEach(function(e) { %>
+      <div class="card encuesta-row">
+        <div class="encuesta-row-body">
+          <div class="encuesta-row-meta">
+            <span class="badge badge-<%= e.estado %>"><%= e.estado %></span>
+            <% if (e.destacada) { %><span class="badge badge-destacada">★ Destacada</span><% } %>
+            <span class="badge-mini"><%= e.tipo === 'unica' ? 'Única opción' : 'Múltiple' %></span>
+            <span class="badge-mini"><%= e.num_opciones %> opciones</span>
+          </div>
+          <h3><a href="/admin/encuestas/<%= e.id %>/editar"><%= e.pregunta %></a></h3>
+          <% if (e.descripcion) { %>
+            <p class="encuesta-row-desc"><%= e.descripcion.slice(0, 150) %><%= e.descripcion.length > 150 ? '...' : '' %></p>
+          <% } %>
+          <div class="encuesta-row-stats">
+            <span><strong><%= e.total_votos %></strong> votos</span>
+            <span><strong><%= e.total_votantes %></strong> votantes</span>
+            <span>Creada <%= new Date(e.created_at).toLocaleDateString('es-AR') %></span>
+          </div>
+          <div class="encuesta-row-actions">
+            <a href="/admin/encuestas/<%= e.id %>/editar" class="btn btn-sm">Editar</a>
+            <a href="/admin/encuestas/<%= e.id %>/resultados" class="btn btn-sm">Ver resultados</a>
+            <% if (e.estado === 'activa') { %>
+              <a href="/encuestas/<%= e.slug %>" target="_blank" class="btn btn-sm">Ver pública</a>
+              <form method="POST" action="/admin/encuestas/<%= e.id %>/estado" style="display:inline;">
+                <input type="hidden" name="estado" value="cerrada">
+                <button type="submit" class="btn btn-sm">Cerrar</button>
+              </form>
+            <% } else if (e.estado === 'borrador') { %>
+              <form method="POST" action="/admin/encuestas/<%= e.id %>/estado" style="display:inline;">
+                <input type="hidden" name="estado" value="activa">
+                <button type="submit" class="btn btn-sm btn-primary">Activar</button>
+              </form>
+            <% } else if (e.estado === 'cerrada') { %>
+              <form method="POST" action="/admin/encuestas/<%= e.id %>/estado" style="display:inline;">
+                <input type="hidden" name="estado" value="activa">
+                <button type="submit" class="btn btn-sm">Reabrir</button>
+              </form>
+            <% } %>
+            <form method="POST" action="/admin/encuestas/<%= e.id %>?_method=DELETE" style="display:inline;" onsubmit="return confirm('¿Eliminar esta encuesta? Se perderán todos los votos.')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

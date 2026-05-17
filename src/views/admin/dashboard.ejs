@@ -1,0 +1,132 @@
+<div class="page-header">
+  <div>
+    <h1>Panel de gestión</h1>
+    <p class="page-subtitle">Resumen del período · <%= municipio.nombre %></p>
+  </div>
+  <select class="select select-period" onchange="window.location.href='?dias='+this.value">
+    <option value="7" <%= dias === 7 ? 'selected' : '' %>>Últimos 7 días</option>
+    <option value="30" <%= dias === 30 ? 'selected' : '' %>>Últimos 30 días</option>
+    <option value="90" <%= dias === 90 ? 'selected' : '' %>>Últimos 90 días</option>
+  </select>
+</div>
+
+<div class="metrics-grid">
+  <div class="metrica-card">
+    <div class="metrica-label">Lecturas totales</div>
+    <div class="metrica-valor"><%= stats.lecturas %></div>
+  </div>
+  <div class="metrica-card">
+    <div class="metrica-label">Notas publicadas</div>
+    <div class="metrica-valor"><%= stats.notas_publicadas %></div>
+    <div class="metrica-sub"><%= (stats.notas_publicadas / dias).toFixed(1) %> por día</div>
+  </div>
+  <div class="metrica-card">
+    <div class="metrica-label">Veces compartido</div>
+    <div class="metrica-valor"><%= stats.shares %></div>
+  </div>
+  <div class="metrica-card">
+    <div class="metrica-label">Lectores únicos</div>
+    <div class="metrica-valor"><%= stats.lectores_unicos %></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3 style="margin-bottom: 16px;">Lecturas por día</h3>
+  <% if (lecturasPorDia.length === 0) { %>
+    <p style="color: var(--color-text-secondary); padding: 40px 0; text-align: center;">
+      Aún no hay datos para mostrar.
+    </p>
+  <% } else { %>
+    <%
+      const max = Math.max(...lecturasPorDia.map(d => d.total), 1);
+      const ancho = 700, alto = 200;
+      const padX = 30, padY = 20;
+      const w = ancho - padX * 2;
+      const h = alto - padY * 2;
+      const stepX = lecturasPorDia.length > 1 ? w / (lecturasPorDia.length - 1) : 0;
+    %>
+    <svg viewBox="0 0 <%= ancho %> <%= alto %>" style="width: 100%; height: auto;">
+      <% [0, 0.25, 0.5, 0.75, 1].forEach(function(t) { %>
+        <line x1="<%= padX %>" y1="<%= padY + h * t %>" x2="<%= ancho - padX %>" y2="<%= padY + h * t %>"
+              stroke="#e5e5e5" stroke-width="1"/>
+      <% }); %>
+      <polyline
+        fill="none"
+        stroke="<%= municipio.color_principal || '#0F6E56' %>"
+        stroke-width="2"
+        points="<%= lecturasPorDia.map((d, i) => `${padX + stepX * i},${padY + h - (d.total / max) * h}`).join(' ') %>"
+      />
+      <% lecturasPorDia.forEach(function(d, i) { %>
+        <circle cx="<%= padX + stepX * i %>" cy="<%= padY + h - (d.total / max) * h %>"
+                r="3" fill="<%= municipio.color_principal || '#0F6E56' %>"/>
+      <% }); %>
+    </svg>
+  <% } %>
+</div>
+
+<div class="dashboard-two-cols">
+  <div class="card">
+    <h3>Lecturas por categoría</h3>
+    <% if (porCategoria.length === 0 || porCategoria.every(c => !c.lecturas)) { %>
+      <p class="empty-mini">Sin datos</p>
+    <% } else { %>
+      <div style="margin-top: 12px;">
+        <% const totalCat = porCategoria.reduce((s, c) => s + (c.lecturas || 0), 0); %>
+        <% porCategoria.forEach(function(c) { %>
+          <% const pct = totalCat ? Math.round((c.lecturas || 0) * 100 / totalCat) : 0; %>
+          <div class="bar-row">
+            <div class="bar-label">
+              <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:<%= c.color %>;margin-right:6px;"></span>
+              <%= c.nombre %>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: <%= pct %>%; background: <%= c.color %>;"></div>
+            </div>
+            <div class="bar-value"><%= c.lecturas %></div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>De dónde vienen los lectores</h3>
+    <% if (porOrigen.length === 0) { %>
+      <p class="empty-mini">Sin datos</p>
+    <% } else { %>
+      <div style="margin-top: 12px;">
+        <% const totalOri = porOrigen.reduce((s, o) => s + o.total, 0); %>
+        <% porOrigen.forEach(function(o) { %>
+          <% const pct = totalOri ? Math.round(o.total * 100 / totalOri) : 0; %>
+          <div class="bar-row">
+            <div class="bar-label" style="text-transform: capitalize;"><%= o.origen %></div>
+            <div class="bar-track"><div class="bar-fill" style="width: <%= pct %>%;"></div></div>
+            <div class="bar-value"><%= pct %>%</div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Notas más leídas</h3>
+  <% if (topNotas.length === 0) { %>
+    <p class="empty-mini">Sin datos</p>
+  <% } else { %>
+    <table class="tabla">
+      <thead>
+        <tr><th>Título</th><th>Publicada</th><th>Lecturas</th></tr>
+      </thead>
+      <tbody>
+        <% topNotas.forEach(function(n) { %>
+          <tr>
+            <td><a href="/admin/noticias/<%= n.id %>/editar"><%= n.titulo %></a></td>
+            <td><%= n.publicada_at ? new Date(n.publicada_at).toLocaleDateString('es-AR') : '—' %></td>
+            <td><strong><%= n.lecturas %></strong></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

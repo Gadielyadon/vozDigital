@@ -1,0 +1,91 @@
+<div class="container">
+  <a href="/agenda" class="back-link">← Volver a la agenda</a>
+
+  <article class="evento-detalle">
+    <% if (evento.imagen_url) { %>
+      <div class="evento-detalle-imagen" style="background-image: url('<%= evento.imagen_url %>');"></div>
+    <% } %>
+
+    <div class="evento-detalle-content">
+      <div class="evento-detalle-meta">
+        <% if (evento.tipo) { %>
+          <span class="agenda-tipo-tag tipo-<%= evento.tipo %>"><%= evento.tipo %></span>
+        <% } %>
+      </div>
+
+      <h1 class="evento-detalle-titulo"><%= evento.titulo %></h1>
+
+      <div class="evento-detalle-info">
+        <div class="info-bloque">
+          <div class="info-bloque-icon">📅</div>
+          <div>
+            <div class="info-bloque-label">Fecha y hora</div>
+            <div class="info-bloque-valor">
+              <%= new Date(evento.fecha_inicio).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+              <% if (evento.fecha_fin) { %>
+                <br><small>hasta <%= new Date(evento.fecha_fin).toLocaleString('es-AR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) %></small>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <% if (evento.ubicacion) { %>
+          <div class="info-bloque">
+            <div class="info-bloque-icon">📍</div>
+            <div>
+              <div class="info-bloque-label">Lugar</div>
+              <div class="info-bloque-valor"><%= evento.ubicacion %></div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (evento.descripcion) { %>
+        <div class="evento-detalle-descripcion">
+          <% evento.descripcion.split('\n').forEach(function(parrafo) { %>
+            <% if (parrafo.trim()) { %><p><%= parrafo %></p><% } %>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <% const fechaInicioCal = new Date(evento.fecha_inicio).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; %>
+      <% const fechaFinCal = evento.fecha_fin ? new Date(evento.fecha_fin).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z' : new Date(new Date(evento.fecha_inicio).getTime() + 2*60*60*1000).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; %>
+      <div class="evento-detalle-acciones">
+        <a href="https://www.google.com/calendar/render?action=TEMPLATE&text=<%= encodeURIComponent(evento.titulo) %>&dates=<%= fechaInicioCal %>/<%= fechaFinCal %>&details=<%= encodeURIComponent(evento.descripcion || '') %>&location=<%= encodeURIComponent(evento.ubicacion || '') %>"
+           target="_blank" rel="noopener" class="btn btn-primary">
+          📅 Agregar a Google Calendar
+        </a>
+        <a href="https://wa.me/?text=<%= encodeURIComponent(evento.titulo + ' - ' + new Date(evento.fecha_inicio).toLocaleDateString('es-AR') + '. ' + url) %>"
+           target="_blank" rel="noopener" class="btn-compartir btn-whatsapp">
+          Compartir por WhatsApp
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <% if (otrosEventos && otrosEventos.length > 0) { %>
+    <div class="seccion-header" style="margin-top: 40px;">
+      <h2 class="seccion-titulo">Otros eventos próximos</h2>
+      <div class="seccion-divisor"></div>
+    </div>
+    <div class="agenda-grid">
+      <% otrosEventos.forEach(function(e) { %>
+        <a href="/agenda/<%= e.slug %>" class="agenda-card">
+          <% if (e.imagen_url) { %>
+            <div class="agenda-card-img" style="background-image: url('<%= e.imagen_url %>')"></div>
+          <% } else { %>
+            <div class="agenda-card-img agenda-card-img-placeholder"></div>
+          <% } %>
+          <div class="agenda-card-fecha">
+            <div class="agenda-fecha-dia"><%= new Date(e.fecha_inicio).getDate() %></div>
+            <div class="agenda-fecha-mes"><%= new Date(e.fecha_inicio).toLocaleDateString('es-AR', { month: 'short' }).toUpperCase() %></div>
+          </div>
+          <div class="agenda-card-body">
+            <h3 class="agenda-card-titulo"><%= e.titulo %></h3>
+            <% if (e.ubicacion) { %><div class="agenda-card-info"><span>📍 <%= e.ubicacion %></span></div><% } %>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,67 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-col-brand">
+        <% if (municipio.logo_url) { %>
+          <img src="<%= municipio.logo_url %>" alt="<%= municipio.nombre %>" class="footer-logo">
+        <% } %>
+        <h4><%= municipio.nombre %></h4>
+        <% if (municipio.slogan) { %>
+          <p class="footer-slogan"><%= municipio.slogan %></p>
+        <% } %>
+        <% if (municipio.direccion) { %><p>📍 <%= municipio.direccion %></p><% } %>
+        <% if (municipio.telefono) { %><p>📞 <%= municipio.telefono %></p><% } %>
+        <% if (municipio.email) { %><p>✉ <%= municipio.email %></p><% } %>
+      </div>
+
+      <div class="footer-col">
+        <h4>Información</h4>
+        <a href="/p/autoridades">Autoridades</a>
+        <a href="/p/tramites">Trámites</a>
+        <a href="/p/transparencia">Transparencia</a>
+        <% if (typeof modulosActivos !== 'undefined' && modulosActivos.includes('formularios')) { %>
+          <a href="/contacto">Contacto</a>
+        <% } %>
+      </div>
+
+      <div class="footer-col">
+        <h4>Categorías</h4>
+        <% (typeof categorias !== 'undefined' ? categorias : []).forEach(function(c) { %>
+          <a href="/categoria/<%= c.slug %>"><%= c.nombre %></a>
+        <% }); %>
+      </div>
+
+      <% if (typeof modulosActivos !== 'undefined' && (modulosActivos.includes('agenda') || modulosActivos.includes('boletin'))) { %>
+        <div class="footer-col">
+          <h4>Servicios</h4>
+          <% if (modulosActivos.includes('agenda')) { %>
+            <a href="/agenda">📅 Agenda de eventos</a>
+          <% } %>
+          <% if (modulosActivos.includes('boletin')) { %>
+            <a href="/boletin">📜 Boletín oficial</a>
+          <% } %>
+        </div>
+      <% } %>
+
+      <div class="footer-col">
+        <h4>Seguinos</h4>
+        <div class="redes-row">
+          <% if (municipio.facebook_url) { %><a href="<%= municipio.facebook_url %>" target="_blank" rel="noopener" class="red-icon" title="Facebook">f</a><% } %>
+          <% if (municipio.instagram_url) { %><a href="<%= municipio.instagram_url %>" target="_blank" rel="noopener" class="red-icon" title="Instagram">📷</a><% } %>
+          <% if (municipio.twitter_url) { %><a href="<%= municipio.twitter_url %>" target="_blank" rel="noopener" class="red-icon" title="Twitter">𝕏</a><% } %>
+          <% if (municipio.youtube_url) { %><a href="<%= municipio.youtube_url %>" target="_blank" rel="noopener" class="red-icon" title="YouTube">▶</a><% } %>
+          <% if (municipio.tiktok_url) { %><a href="<%= municipio.tiktok_url %>" target="_blank" rel="noopener" class="red-icon" title="TikTok">♪</a><% } %>
+          <% if (municipio.whatsapp_numero) { %><a href="https://wa.me/<%= municipio.whatsapp_numero.replace(/[^0-9]/g, '') %>" target="_blank" rel="noopener" class="red-icon red-wa" title="WhatsApp">W</a><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <% if (municipio.footer_texto) { %>
+        <%= municipio.footer_texto %>
+      <% } else { %>
+        © <%= new Date().getFullYear() %> <%= municipio.nombre %> · Todos los derechos reservados
+      <% } %>
+    </div>
+  </div>
+</footer>

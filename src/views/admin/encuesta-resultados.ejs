@@ -1,0 +1,87 @@
+<div class="page-header">
+  <div>
+    <a href="/admin/encuestas" class="back-link">← Volver al listado</a>
+    <h1>Resultados</h1>
+    <p class="page-subtitle"><%= encuesta.pregunta %></p>
+  </div>
+  <div>
+    <a href="/admin/encuestas/<%= encuesta.id %>/editar" class="btn">Editar encuesta</a>
+    <% if (encuesta.estado === 'activa') { %>
+      <a href="/encuestas/<%= encuesta.slug %>" target="_blank" class="btn btn-primary">Ver pública</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="metrics-grid metrics-3">
+  <div class="metrica-card">
+    <div class="metrica-label">Total de votos</div>
+    <div class="metrica-valor"><%= encuesta.total_votos %></div>
+  </div>
+  <div class="metrica-card">
+    <div class="metrica-label">Votantes únicos</div>
+    <div class="metrica-valor"><%= encuesta.total_votantes %></div>
+  </div>
+  <div class="metrica-card">
+    <div class="metrica-label">Estado</div>
+    <div class="metrica-valor" style="font-size: 18px;">
+      <span class="badge badge-<%= encuesta.estado %>" style="font-size: 14px;"><%= encuesta.estado %></span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Distribución de votos</h3>
+  <% if (total === 0) { %>
+    <p class="empty-mini">Aún no hay votos.</p>
+  <% } else { %>
+    <div style="margin-top: 16px;">
+      <% opciones.forEach(function(o) { %>
+        <% const pct = total > 0 ? Math.round(o.votos * 100 / total) : 0; %>
+        <div class="resultado-row">
+          <div class="resultado-label"><%= o.texto %></div>
+          <div class="resultado-bar-container">
+            <div class="resultado-bar-track">
+              <div class="resultado-bar-fill" style="width: <%= pct %>%;"></div>
+            </div>
+          </div>
+          <div class="resultado-stats">
+            <strong><%= pct %>%</strong>
+            <span><%= o.votos %> votos</span>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Votos por día</h3>
+  <% if (votosPorDia.length === 0) { %>
+    <p class="empty-mini">Sin datos</p>
+  <% } else { %>
+    <%
+      const max = Math.max(...votosPorDia.map(d => d.total), 1);
+      const ancho = 700, alto = 200;
+      const padX = 30, padY = 20;
+      const w = ancho - padX * 2;
+      const h = alto - padY * 2;
+      const stepX = votosPorDia.length > 1 ? w / (votosPorDia.length - 1) : 0;
+    %>
+    <svg viewBox="0 0 <%= ancho %> <%= alto %>" style="width: 100%; height: auto;">
+      <% [0, 0.25, 0.5, 0.75, 1].forEach(function(t) { %>
+        <line x1="<%= padX %>" y1="<%= padY + h * t %>" x2="<%= ancho - padX %>" y2="<%= padY + h * t %>"
+              stroke="#e5e5e5" stroke-width="1"/>
+      <% }); %>
+      <polyline
+        fill="none"
+        stroke="<%= municipio.color_principal || '#0F6E56' %>"
+        stroke-width="2"
+        points="<%= votosPorDia.map((d, i) => `${padX + stepX * i},${padY + h - (d.total / max) * h}`).join(' ') %>"
+      />
+      <% votosPorDia.forEach(function(d, i) { %>
+        <circle cx="<%= padX + stepX * i %>" cy="<%= padY + h - (d.total / max) * h %>"
+                r="3" fill="<%= municipio.color_principal || '#0F6E56' %>"/>
+      <% }); %>
+    </svg>
+  <% } %>
+</div>

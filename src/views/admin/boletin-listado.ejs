@@ -1,0 +1,62 @@
+<div class="page-header listado-header">
+  <div>
+    <h1>Boletín Oficial</h1>
+    <p class="page-subtitle">Total: <%= contadores.todos %> documentos publicados</p>
+  </div>
+  <a href="/admin/boletin/nuevo" class="btn btn-primary">+ Nuevo documento</a>
+</div>
+
+<div class="boletin-filtros">
+  <form method="GET" action="/admin/boletin" class="boletin-form-filtros">
+    <input type="text" name="q" class="input" placeholder="Buscar por número, asunto o palabra clave..." value="<%= busqueda %>">
+    <select name="tipo" class="select">
+      <option value="todos" <%= tipoActual === 'todos' ? 'selected' : '' %>>Todos los tipos</option>
+      <option value="ordenanza" <%= tipoActual === 'ordenanza' ? 'selected' : '' %>>Ordenanzas (<%= contadores.ordenanza %>)</option>
+      <option value="decreto" <%= tipoActual === 'decreto' ? 'selected' : '' %>>Decretos (<%= contadores.decreto %>)</option>
+      <option value="resolucion" <%= tipoActual === 'resolucion' ? 'selected' : '' %>>Resoluciones (<%= contadores.resolucion %>)</option>
+      <option value="convocatoria" <%= tipoActual === 'convocatoria' ? 'selected' : '' %>>Convocatorias (<%= contadores.convocatoria %>)</option>
+      <option value="licitacion" <%= tipoActual === 'licitacion' ? 'selected' : '' %>>Licitaciones (<%= contadores.licitacion %>)</option>
+    </select>
+    <select name="año" class="select">
+      <option value="todos" <%= añoActual === 'todos' ? 'selected' : '' %>>Todos los años</option>
+      <% años.forEach(function(a) { %>
+        <option value="<%= a %>" <%= añoActual == a ? 'selected' : '' %>><%= a %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn">Filtrar</button>
+  </form>
+</div>
+
+<% if (documentos.length === 0) { %>
+  <div class="empty-state">
+    <h3>No hay documentos cargados</h3>
+    <p>Agregá la primera ordenanza, decreto o resolución desde el botón de arriba.</p>
+  </div>
+<% } else { %>
+  <div class="boletin-lista">
+    <% documentos.forEach(function(d) { %>
+      <a href="/admin/boletin/<%= d.id %>/editar" class="boletin-row">
+        <div class="boletin-icon tipo-<%= d.tipo %>">📜</div>
+        <div class="boletin-row-body">
+          <div class="boletin-row-meta">
+            <span class="badge badge-tipo-<%= d.tipo %>"><%= d.tipo %></span>
+            <span class="boletin-numero"><%= d.numero %></span>
+            <% if (d.estado !== 'vigente') { %>
+              <span class="badge badge-<%= d.estado %>"><%= d.estado %></span>
+            <% } %>
+          </div>
+          <h3 class="boletin-row-asunto"><%= d.asunto %></h3>
+          <% if (d.descripcion) { %>
+            <p class="boletin-row-desc"><%= d.descripcion.slice(0, 150) %><%= d.descripcion.length > 150 ? '...' : '' %></p>
+          <% } %>
+          <div class="boletin-row-footer">
+            <span>📅 <%= new Date(d.fecha_publicacion).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+            <% if (d.archivo_tamaño) { %>
+              <span>📄 <%= (d.archivo_tamaño / 1024).toFixed(0) %> KB</span>
+            <% } %>
+          </div>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+<% } %>

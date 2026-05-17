@@ -1,0 +1,121 @@
+<div class="page-header">
+  <div>
+    <a href="/admin/agenda" class="back-link">← Volver a agenda</a>
+    <h1><%= evento ? 'Editar evento' : 'Nuevo evento' %></h1>
+  </div>
+</div>
+
+<form method="POST" action="<%= accion %>" class="form-noticia">
+  <div class="form-grid">
+    <div class="form-main">
+      <div class="card">
+        <div class="form-group">
+          <label class="label">Título del evento *</label>
+          <input type="text" name="titulo" class="input" required maxlength="200"
+                 placeholder="Ej: Festival de la Cosecha"
+                 value="<%= evento ? evento.titulo : '' %>">
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="label">Fecha y hora de inicio *</label>
+            <input type="datetime-local" name="fecha_inicio" class="input" required
+                   value="<%= evento && evento.fecha_inicio ? new Date(evento.fecha_inicio).toISOString().slice(0,16) : '' %>">
+          </div>
+          <div class="form-group">
+            <label class="label">Fecha y hora de fin (opcional)</label>
+            <input type="datetime-local" name="fecha_fin" class="input"
+                   value="<%= evento && evento.fecha_fin ? new Date(evento.fecha_fin).toISOString().slice(0,16) : '' %>">
+            <small class="form-hint">Para eventos de varios días</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Ubicación</label>
+          <input type="text" name="ubicacion" class="input" maxlength="200"
+                 placeholder="Ej: Plaza Central, Saujil"
+                 value="<%= evento ? evento.ubicacion || '' : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="label">Descripción</label>
+          <textarea name="descripcion" class="textarea" rows="6" maxlength="2000"
+                    placeholder="Contá de qué se trata el evento, programa, qué pueden esperar los vecinos..."><%= evento ? evento.descripcion || '' : '' %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-side">
+      <div class="card">
+        <h3>Configuración</h3>
+
+        <div class="form-group">
+          <label class="label">Tipo de evento</label>
+          <select name="tipo" class="select">
+            <option value="evento" <%= !evento || evento.tipo === 'evento' ? 'selected' : '' %>>Evento general</option>
+            <option value="acto" <%= evento && evento.tipo === 'acto' ? 'selected' : '' %>>Acto oficial</option>
+            <option value="cultural" <%= evento && evento.tipo === 'cultural' ? 'selected' : '' %>>Cultural</option>
+            <option value="inauguracion" <%= evento && evento.tipo === 'inauguracion' ? 'selected' : '' %>>Inauguración</option>
+            <option value="reunion" <%= evento && evento.tipo === 'reunion' ? 'selected' : '' %>>Reunión / Asamblea</option>
+            <option value="deportivo" <%= evento && evento.tipo === 'deportivo' ? 'selected' : '' %>>Deportivo</option>
+            <option value="social" <%= evento && evento.tipo === 'social' ? 'selected' : '' %>>Social</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="visible" <%= !evento || evento.visible ? 'checked' : '' %>>
+          <span>Visible en el portal público</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="destacado" <%= evento && evento.destacado ? 'checked' : '' %>>
+          <span>⭐ Destacado (aparece en home)</span>
+        </label>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border);">
+          <button type="submit" class="btn btn-primary btn-block">
+            <%= evento ? 'Guardar cambios' : 'Crear evento' %>
+          </button>
+
+          <% if (evento) { %>
+            <button type="submit" form="form-eliminar-evento" class="btn btn-danger btn-block" style="margin-top: 8px;"
+                    onclick="return confirm('¿Eliminar este evento?')">
+              🗑 Eliminar evento
+            </button>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Imagen del evento</h3>
+        <p class="card-subtitle">Recomendado: 1200x630 px</p>
+        <div id="zona-imagen" class="zona-imagen <%= evento && evento.imagen_url ? 'tiene-imagen' : '' %>" data-current="<%= evento ? evento.imagen_url || '' : '' %>">
+          <% if (evento && evento.imagen_url) { %>
+            <img src="<%= evento.imagen_url %>" alt="" class="imagen-preview">
+            <button type="button" class="btn btn-sm btn-cambiar">Cambiar imagen</button>
+          <% } else { %>
+            <div class="zona-imagen-vacia">
+              <span>📁</span>
+              <p>Arrastrá una imagen acá<br>o <strong>hacé clic</strong></p>
+            </div>
+          <% } %>
+          <input type="file" id="file-imagen" accept="image/*" style="display:none;">
+        </div>
+        <input type="hidden" name="imagen_url" id="imagen-portada-url"
+               value="<%= evento ? evento.imagen_url || '' : '' %>">
+        <div class="form-group" style="margin-top: 12px;">
+          <label class="label">Texto alternativo</label>
+          <input type="text" name="imagen_alt" class="input"
+                 value="<%= evento ? evento.imagen_alt || '' : '' %>"
+                 placeholder="Describí brevemente la imagen">
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (evento) { %>
+  <form id="form-eliminar-evento" method="POST" action="/admin/agenda/<%= evento.id %>?_method=DELETE" style="display:none;"></form>
+<% } %>
+
+<script src="/js/upload-imagen.js" defer></script>

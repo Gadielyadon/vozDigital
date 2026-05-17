@@ -1,0 +1,65 @@
+<div class="page-header listado-header">
+  <div>
+    <h1>Mis notas</h1>
+    <p class="page-subtitle">Total: <%= contadores.todas %> notas</p>
+  </div>
+  <a href="/admin/noticias/nueva" class="btn btn-primary">+ Nueva nota</a>
+</div>
+
+<div class="tabs">
+  <a href="?estado=todas" class="<%= estadoActual === 'todas' ? 'activo' : '' %>">Todas (<%= contadores.todas %>)</a>
+  <a href="?estado=publicada" class="<%= estadoActual === 'publicada' ? 'activo' : '' %>">Publicadas (<%= contadores.publicada %>)</a>
+  <a href="?estado=borrador" class="<%= estadoActual === 'borrador' ? 'activo' : '' %>">Borradores (<%= contadores.borrador %>)</a>
+  <a href="?estado=programada" class="<%= estadoActual === 'programada' ? 'activo' : '' %>">Programadas (<%= contadores.programada %>)</a>
+</div>
+
+<form method="GET" style="margin-bottom: 16px;">
+  <input type="hidden" name="estado" value="<%= estadoActual %>">
+  <input type="text" name="q" class="input" placeholder="Buscar por título..." value="<%= busqueda %>">
+</form>
+
+<% if (noticias.length === 0) { %>
+  <div class="empty-state">
+    <h3>No hay notas en esta sección</h3>
+    <p>Cuando crees notas, aparecerán acá.</p>
+    <a href="/admin/noticias/nueva" class="btn btn-primary" style="margin-top: 16px;">Crear primera nota</a>
+  </div>
+<% } else { %>
+  <div class="notas-grid-admin">
+    <% noticias.forEach(function(n) { %>
+      <div class="card nota-row">
+        <% if (n.imagen_portada_url) { %>
+          <div class="nota-row-img" style="background-image: url('<%= n.imagen_portada_url %>')"></div>
+        <% } else { %>
+          <div class="nota-row-img" style="background: var(--color-bg-secondary)"></div>
+        <% } %>
+        <div class="nota-row-body">
+          <div class="nota-row-meta">
+            <span class="badge badge-<%= n.estado %>"><%= n.estado %></span>
+            <% if (n.categoria_nombre) { %>
+              <span class="nota-card-cat" style="background: <%= n.categoria_color %>; color: white;">
+                <%= n.categoria_nombre %>
+              </span>
+            <% } %>
+            <% if (n.destacada) { %>
+              <span class="badge badge-destacada">★ Destacada</span>
+            <% } %>
+          </div>
+          <h3><a href="/admin/noticias/<%= n.id %>/editar"><%= n.titulo %></a></h3>
+          <% if (n.bajada) { %><p class="nota-row-bajada"><%= n.bajada %></p><% } %>
+          <div class="nota-row-footer">
+            <span><%= new Date(n.publicada_at || n.created_at).toLocaleDateString('es-AR') %></span>
+            <% if (n.views) { %><span><%= n.views %> lecturas</span><% } %>
+            <a href="/admin/noticias/<%= n.id %>/editar" class="btn btn-sm">Editar</a>
+            <% if (n.estado === 'publicada') { %>
+              <a href="/noticias/<%= n.slug %>" target="_blank" class="btn btn-sm">Ver pública</a>
+            <% } %>
+            <form method="POST" action="/admin/noticias/<%= n.id %>?_method=DELETE" style="display:inline" onsubmit="return confirm('¿Eliminar esta nota?')">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

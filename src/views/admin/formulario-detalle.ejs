@@ -1,0 +1,82 @@
+<a href="/admin/formularios" class="back-link">← Volver a la bandeja</a>
+
+<div class="page-header">
+  <div>
+    <h1><%= formulario.asunto %></h1>
+    <p class="page-subtitle">
+      <span class="badge badge-tipo-<%= formulario.tipo %>"><%= formulario.tipo %></span>
+      <span class="badge badge-<%= formulario.estado %>"><%= formulario.estado %></span>
+      <span style="color: var(--color-text-tertiary);">· Recibido <%= new Date(formulario.created_at).toLocaleString('es-AR') %></span>
+    </p>
+  </div>
+</div>
+
+<div class="form-grid">
+  <div class="form-main">
+    <div class="card">
+      <h3>Mensaje</h3>
+      <div class="formulario-mensaje"><%= formulario.mensaje %></div>
+    </div>
+
+    <% if (formulario.notas_internas || true) { %>
+      <div class="card">
+        <h3>Notas internas (privadas)</h3>
+        <p class="card-subtitle">Solo visibles en este panel, nunca para el vecino</p>
+        <form method="POST" action="/admin/formularios/<%= formulario.id %>/notas?_method=PUT">
+          <textarea name="notas_internas" class="textarea" rows="4" placeholder="Agregá una nota para el equipo..."><%= formulario.notas_internas || '' %></textarea>
+          <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Guardar nota</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="form-side">
+    <div class="card">
+      <h3>Datos del vecino</h3>
+      <dl class="datos-vecino">
+        <dt>Nombre</dt>
+        <dd><%= formulario.nombre %></dd>
+        <% if (formulario.email) { %>
+          <dt>Email</dt>
+          <dd><a href="mailto:<%= formulario.email %>"><%= formulario.email %></a></dd>
+        <% } %>
+        <% if (formulario.telefono) { %>
+          <dt>Teléfono</dt>
+          <dd>
+            <a href="tel:<%= formulario.telefono %>"><%= formulario.telefono %></a>
+            <% if (formulario.telefono.replace(/[^0-9]/g, '').length >= 10) { %>
+              · <a href="https://wa.me/<%= formulario.telefono.replace(/[^0-9]/g, '') %>" target="_blank">WhatsApp</a>
+            <% } %>
+          </dd>
+        <% } %>
+        <% if (formulario.barrio) { %>
+          <dt>Barrio</dt>
+          <dd><%= formulario.barrio %></dd>
+        <% } %>
+        <% if (formulario.direccion) { %>
+          <dt>Dirección</dt>
+          <dd><%= formulario.direccion %></dd>
+        <% } %>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Cambiar estado</h3>
+      <form method="POST" action="/admin/formularios/<%= formulario.id %>/estado?_method=PUT">
+        <select name="estado" class="select">
+          <option value="nuevo" <%= formulario.estado === 'nuevo' ? 'selected' : '' %>>Nuevo</option>
+          <option value="leido" <%= formulario.estado === 'leido' ? 'selected' : '' %>>Leído</option>
+          <option value="respondido" <%= formulario.estado === 'respondido' ? 'selected' : '' %>>Respondido</option>
+          <option value="archivado" <%= formulario.estado === 'archivado' ? 'selected' : '' %>>Archivado</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px;">Actualizar</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <form method="POST" action="/admin/formularios/<%= formulario.id %>?_method=DELETE" onsubmit="return confirm('¿Eliminar este mensaje?')">
+        <button type="submit" class="btn btn-danger btn-block">Eliminar mensaje</button>
+      </form>
+    </div>
+  </div>
+</div>

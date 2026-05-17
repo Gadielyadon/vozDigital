@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/publico.css">
+  <style>
+    body { background: #FAFAF7; }
+    .modulo-no-disponible {
+      max-width: 500px;
+      margin: 80px auto;
+      padding: 50px 30px;
+      text-align: center;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .modulo-no-disponible-icon {
+      font-size: 56px;
+      margin-bottom: 20px;
+    }
+    .modulo-no-disponible h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      color: #1a1a1a;
+    }
+    .modulo-no-disponible p {
+      color: #5F5E5A;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .btn-volver {
+      display: inline-block;
+      padding: 12px 28px;
+      background: #0F6E56;
+      color: white;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="modulo-no-disponible">
+    <div class="modulo-no-disponible-icon">🚧</div>
+    <h1>Módulo no disponible</h1>
+    <p>Esta sección no está disponible actualmente.<br>Si creés que es un error, comunicate con el administrador del sitio.</p>
+    <a href="/" class="btn-volver">Volver al inicio</a>
+  </div>
+</body>
+</html>

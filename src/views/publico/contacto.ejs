@@ -1,0 +1,128 @@
+<div class="container">
+  <a href="/" class="back-link">← Volver al inicio</a>
+
+  <div class="contacto-page">
+    <div class="contacto-header">
+      <h1>Comunicate con nosotros</h1>
+      <p class="contacto-subtitulo">Tu opinión es importante. Mandanos tu reclamo, sugerencia o consulta y un equipo del municipio te va a responder.</p>
+    </div>
+
+    <div class="contacto-grid">
+
+      <div class="contacto-form-wrapper">
+        <% if (enviado) { %>
+          <div class="contacto-exito">
+            <div class="contacto-exito-icon">✓</div>
+            <h2>¡Mensaje enviado!</h2>
+            <p>Recibimos tu mensaje y vamos a responderte a la brevedad.</p>
+            <a href="/" class="btn btn-primary" style="margin-top: 16px;">Volver al inicio</a>
+          </div>
+        <% } else { %>
+          <form method="POST" action="/contacto" class="contacto-form">
+            <% if (typeof flash !== 'undefined' && flash.error && flash.error.length) { %>
+              <div class="alert alert-error"><%= flash.error[0] %></div>
+            <% } %>
+
+            <div class="form-group">
+              <label class="label">Tipo de mensaje *</label>
+              <div class="tipo-grid">
+                <label class="tipo-card">
+                  <input type="radio" name="tipo" value="reclamo" required>
+                  <span class="tipo-card-icon">⚠</span>
+                  <span class="tipo-card-titulo">Reclamo</span>
+                  <span class="tipo-card-desc">Algún problema en tu barrio</span>
+                </label>
+                <label class="tipo-card">
+                  <input type="radio" name="tipo" value="sugerencia">
+                  <span class="tipo-card-icon">💡</span>
+                  <span class="tipo-card-titulo">Sugerencia</span>
+                  <span class="tipo-card-desc">Una idea para mejorar</span>
+                </label>
+                <label class="tipo-card">
+                  <input type="radio" name="tipo" value="consulta">
+                  <span class="tipo-card-icon">❓</span>
+                  <span class="tipo-card-titulo">Consulta</span>
+                  <span class="tipo-card-desc">Pregunta sobre trámites</span>
+                </label>
+                <label class="tipo-card">
+                  <input type="radio" name="tipo" value="contacto">
+                  <span class="tipo-card-icon">✉</span>
+                  <span class="tipo-card-titulo">Contacto</span>
+                  <span class="tipo-card-desc">Otro tipo de mensaje</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="label">Nombre completo *</label>
+                <input type="text" name="nombre" class="input" required maxlength="100" placeholder="Juan Pérez">
+              </div>
+              <div class="form-group">
+                <label class="label">Teléfono</label>
+                <input type="tel" name="telefono" class="input" maxlength="30" placeholder="+54 ...">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="label">Email</label>
+              <input type="email" name="email" class="input" maxlength="100" placeholder="tu@email.com">
+              <small class="form-hint">Te avisamos cuando respondamos tu mensaje</small>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="label">Barrio</label>
+                <input type="text" name="barrio" class="input" maxlength="100" placeholder="Ej: Centro">
+              </div>
+              <div class="form-group">
+                <label class="label">Dirección (opcional)</label>
+                <input type="text" name="direccion" class="input" maxlength="200" placeholder="Calle y altura">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="label">Asunto *</label>
+              <input type="text" name="asunto" class="input" required maxlength="200" placeholder="Resumen breve del mensaje">
+            </div>
+
+            <div class="form-group">
+              <label class="label">Mensaje *</label>
+              <textarea name="mensaje" class="textarea" required rows="6" maxlength="2000" placeholder="Contanos con detalle..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-grande btn-block">Enviar mensaje</button>
+          </form>
+        <% } %>
+      </div>
+
+      <aside class="contacto-info">
+        <div class="contacto-info-card">
+          <h3>📞 Contacto directo</h3>
+          <% if (municipio.direccion) { %>
+            <p><strong>Dirección</strong><br><%= municipio.direccion %></p>
+          <% } %>
+          <% if (municipio.telefono) { %>
+            <p><strong>Teléfono</strong><br><a href="tel:<%= municipio.telefono %>"><%= municipio.telefono %></a></p>
+          <% } %>
+          <% if (municipio.email) { %>
+            <p><strong>Email</strong><br><a href="mailto:<%= municipio.email %>"><%= municipio.email %></a></p>
+          <% } %>
+          <% if (municipio.whatsapp_numero) { %>
+            <p><strong>WhatsApp</strong><br>
+              <a href="https://wa.me/<%= municipio.whatsapp_numero.replace(/[^0-9]/g, '') %>" target="_blank">
+                <%= municipio.whatsapp_numero %>
+              </a>
+            </p>
+          <% } %>
+        </div>
+
+        <div class="contacto-info-card">
+          <h3>🕐 Tiempo de respuesta</h3>
+          <p>Respondemos los mensajes en un plazo de 24 a 72 horas hábiles.</p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,63 @@
+<div class="super-page-header">
+  <div>
+    <h1>Municipios</h1>
+    <p class="page-subtitle">Total: <%= municipios.length %> · Gestioná los clientes activos</p>
+  </div>
+</div>
+
+<% if (municipios.length === 0) { %>
+  <div class="empty-state">
+    <h2>No hay municipios creados</h2>
+    <p>Creá el primer municipio con:<br><code>node scripts/crear-municipio.js saujil "Saujil" "Catamarca"</code></p>
+  </div>
+<% } else { %>
+  <div class="muni-grid">
+    <% municipios.forEach(function(m) { %>
+      <div class="muni-card">
+        <div class="muni-card-header" style="background: <%= m.color_principal || '#0F6E56' %>;">
+          <% if (m.logo_url) { %>
+            <img src="<%= m.logo_url %>" alt="<%= m.nombre %>" class="muni-logo">
+          <% } else { %>
+            <div class="muni-logo-placeholder"><%= (m.nombre || m.slug)[0].toUpperCase() %></div>
+          <% } %>
+          <div>
+            <div class="muni-name"><%= m.nombre || m.slug %></div>
+            <div class="muni-tipo"><%= m.tipo_portal || 'municipio' %></div>
+          </div>
+        </div>
+        <div class="muni-card-body">
+          <div class="muni-stats">
+            <div class="muni-stat">
+              <div class="muni-stat-num"><%= m.stats ? m.stats.notas : 0 %></div>
+              <div class="muni-stat-label">notas</div>
+            </div>
+            <div class="muni-stat">
+              <div class="muni-stat-num"><%= m.stats ? m.stats.encuestas : 0 %></div>
+              <div class="muni-stat-label">encuestas</div>
+            </div>
+            <div class="muni-stat">
+              <div class="muni-stat-num"><%= m.stats ? m.stats.usuarios : 0 %></div>
+              <div class="muni-stat-label">usuarios</div>
+            </div>
+          </div>
+          <div class="muni-modulos-resumen">
+            <span class="modulos-tag">
+              <%= m.modulosActivos %>/<%= m.modulosTotal %> módulos activos
+            </span>
+            <% if (m.modulos && m.modulos.length > 0) { %>
+              <div class="muni-modulos-chips">
+                <% m.modulos.filter(function(md) { return md.activo === 1 }).slice(0, 3).forEach(function(md) { %>
+                  <span class="modulo-chip-mini"><%= md.nombre %></span>
+                <% }); %>
+                <% if (m.modulos.filter(function(md) { return md.activo === 1 }).length > 3) { %>
+                  <span class="modulo-chip-mini">+<%= m.modulos.filter(function(md) { return md.activo === 1 }).length - 3 %></span>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+          <a href="/super/municipios/<%= m.slug %>" class="btn btn-block">Gestionar →</a>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

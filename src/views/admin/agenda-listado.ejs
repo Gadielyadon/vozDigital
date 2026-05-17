@@ -1,0 +1,52 @@
+<div class="page-header listado-header">
+  <div>
+    <h1>Agenda de eventos</h1>
+    <p class="page-subtitle">Próximos: <%= contadores.proximos %> · Pasados: <%= contadores.pasados %></p>
+  </div>
+  <a href="/admin/agenda/nuevo" class="btn btn-primary">+ Nuevo evento</a>
+</div>
+
+<div class="tabs">
+  <a href="?filtro=proximos" class="<%= filtroActual === 'proximos' ? 'activo' : '' %>">Próximos (<%= contadores.proximos %>)</a>
+  <a href="?filtro=pasados" class="<%= filtroActual === 'pasados' ? 'activo' : '' %>">Pasados (<%= contadores.pasados %>)</a>
+  <a href="?filtro=todos" class="<%= filtroActual === 'todos' ? 'activo' : '' %>">Todos (<%= contadores.todos %>)</a>
+</div>
+
+<% if (eventos.length === 0) { %>
+  <div class="empty-state">
+    <h3>No hay eventos en esta sección</h3>
+    <p>Agregá el primer evento desde el botón de arriba.</p>
+  </div>
+<% } else { %>
+  <div class="eventos-lista">
+    <% eventos.forEach(function(e) { %>
+      <a href="/admin/agenda/<%= e.id %>/editar" class="evento-row">
+        <div class="evento-fecha-box">
+          <div class="evento-dia"><%= new Date(e.fecha_inicio).getDate() %></div>
+          <div class="evento-mes"><%= new Date(e.fecha_inicio).toLocaleDateString('es-AR', { month: 'short' }).toUpperCase() %></div>
+          <div class="evento-año"><%= new Date(e.fecha_inicio).getFullYear() %></div>
+        </div>
+        <% if (e.imagen_url) { %>
+          <div class="evento-img" style="background-image: url('<%= e.imagen_url %>')"></div>
+        <% } else { %>
+          <div class="evento-img evento-img-placeholder"></div>
+        <% } %>
+        <div class="evento-row-body">
+          <div class="evento-row-meta">
+            <span class="badge badge-tipo-<%= e.tipo %>"><%= e.tipo %></span>
+            <% if (e.destacado) { %><span class="badge badge-destacada">⭐ Destacado</span><% } %>
+            <% if (!e.visible) { %><span class="badge badge-muted">Oculto</span><% } %>
+          </div>
+          <h3 class="evento-row-titulo"><%= e.titulo %></h3>
+          <div class="evento-row-info">
+            <span>🕐 <%= new Date(e.fecha_inicio).toLocaleString('es-AR', { hour: '2-digit', minute: '2-digit' }) %></span>
+            <% if (e.ubicacion) { %><span>📍 <%= e.ubicacion %></span><% } %>
+          </div>
+          <% if (e.descripcion) { %>
+            <p class="evento-row-desc"><%= e.descripcion.slice(0, 150) %><%= e.descripcion.length > 150 ? '...' : '' %></p>
+          <% } %>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+<% } %>

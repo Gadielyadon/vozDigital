@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/css/admin.css">
+  <style>:root { --color-primary: <%= municipio.color_principal || '#0F6E56' %>; }</style>
+</head>
+<body class="admin-body">
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">&#9776;</button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <% if (municipio.logo_url) { %>
+        <img src="<%= municipio.logo_url %>" alt="Logo" class="sidebar-logo-img">
+      <% } else { %>
+        <div class="sidebar-logo"><%= municipio.nombre[0].toUpperCase() %></div>
+      <% } %>
+      <div>
+        <div class="sidebar-title"><%= municipio.nombre %></div>
+        <div class="sidebar-subtitle">Panel de gestión</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Panel</div>
+    <nav class="sidebar-nav">
+      <a href="/admin" class="<%= url === '/admin' ? 'activo' : '' %>">
+        <span class="icon">&#9670;</span> Dashboard
+      </a>
+    </nav>
+
+    <div class="sidebar-section">Contenido</div>
+    <nav class="sidebar-nav">
+      <a href="/admin/noticias/nueva" class="<%= url === '/admin/noticias/nueva' ? 'activo' : '' %>">
+        <span class="icon">+</span> Nueva nota
+      </a>
+      <a href="/admin/noticias" class="<%= url.startsWith('/admin/noticias') && url !== '/admin/noticias/nueva' ? 'activo' : '' %>">
+        <span class="icon">&#9647;</span> Mis notas
+      </a>
+      <a href="/admin/encuestas" class="<%= url.startsWith('/admin/encuestas') ? 'activo' : '' %>">
+        <span class="icon">&#9646;</span> Encuestas
+      </a>
+    </nav>
+
+    <% if (typeof modulosActivos !== 'undefined' && modulosActivos.length > 0) { %>
+      <div class="sidebar-section">Módulos</div>
+      <nav class="sidebar-nav">
+        <% modulosActivos.forEach(function(m) { %>
+          <% if (m.clave === 'formularios') { %>
+            <a href="/admin/formularios" class="<%= url.startsWith('/admin/formularios') ? 'activo' : '' %>">
+              <span class="icon">📝</span> Mensajes
+            </a>
+          <% } %>
+          <% if (m.clave === 'agenda') { %>
+            <a href="/admin/agenda" class="<%= url.startsWith('/admin/agenda') ? 'activo' : '' %>">
+              <span class="icon">📅</span> Agenda
+            </a>
+          <% } %>
+          <% if (m.clave === 'boletin') { %>
+            <a href="/admin/boletin" class="<%= url.startsWith('/admin/boletin') ? 'activo' : '' %>">
+              <span class="icon">📜</span> Boletín oficial
+            </a>
+          <% } %>
+          <% if (m.clave === 'newsletter') { %>
+            <a href="/admin/newsletter" class="<%= url.startsWith('/admin/newsletter') ? 'activo' : '' %>">
+              <span class="icon">✉</span> Newsletter
+            </a>
+          <% } %>
+          <% if (m.clave === 'galeria') { %>
+            <a href="/admin/galeria" class="<%= url.startsWith('/admin/galeria') ? 'activo' : '' %>">
+              <span class="icon">🖼</span> Galería
+            </a>
+          <% } %>
+        <% }); %>
+      </nav>
+    <% } %>
+
+    <div class="sidebar-section">Configuración</div>
+    <nav class="sidebar-nav">
+      <a href="/admin/configuracion" class="<%= url === '/admin/configuracion' ? 'activo' : '' %>">
+        <span class="icon">&#9881;</span> Configuración
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <%= usuario.nombre.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase() %>
+      </div>
+      <div class="user-info">
+        <div class="user-name"><%= usuario.nombre %></div>
+        <div class="user-role"><%= usuario.rol %></div>
+      </div>
+      <a href="/auth/logout" class="logout-btn" title="Salir">&#8627;</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <% if (flash.success && flash.success.length) { %>
+      <div class="alert alert-success"><%= flash.success[0] %></div>
+    <% } %>
+    <% if (flash.error && flash.error.length) { %>
+      <div class="alert alert-error"><%= flash.error[0] %></div>
+    <% } %>
+    <%- body %>
+  </main>
+
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

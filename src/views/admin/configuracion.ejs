@@ -1,0 +1,251 @@
+<div class="page-header">
+  <div>
+    <h1>Configuración del portal</h1>
+    <p class="page-subtitle">Personalizá tu portal: identidad, colores, contacto y redes</p>
+  </div>
+</div>
+
+<form method="POST" action="/admin/configuracion" class="config-form">
+
+  <!-- IDENTIDAD -->
+  <div class="card">
+    <h3>Identidad</h3>
+    <p class="card-subtitle">Quién sos y cómo te presentás</p>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Nombre del portal *</label>
+        <input type="text" name="nombre" class="input" required maxlength="100"
+               value="<%= municipio.nombre || '' %>"
+               placeholder="Ej: Municipalidad de Saujil">
+      </div>
+      <div class="form-group">
+        <label class="label">Tipo de portal</label>
+        <select name="tipo_portal" class="select">
+          <option value="municipio" <%= municipio.tipo_portal === 'municipio' ? 'selected' : '' %>>Municipio</option>
+          <option value="legislador" <%= municipio.tipo_portal === 'legislador' ? 'selected' : '' %>>Legislador / Concejal</option>
+          <option value="candidato" <%= municipio.tipo_portal === 'candidato' ? 'selected' : '' %>>Candidato en campaña</option>
+          <option value="periodista" <%= municipio.tipo_portal === 'periodista' ? 'selected' : '' %>>Periodista independiente</option>
+          <option value="institucion" <%= municipio.tipo_portal === 'institucion' ? 'selected' : '' %>>Institución</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="label">Slogan o frase corta</label>
+      <input type="text" name="slogan" class="input" maxlength="200"
+             value="<%= municipio.slogan || '' %>"
+             placeholder='Ej: "Por una Saujil mejor"'>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Provincia</label>
+        <input type="text" name="provincia" class="input" maxlength="50"
+               value="<%= municipio.provincia || '' %>"
+               placeholder="Ej: Catamarca">
+      </div>
+      <div class="form-group">
+        <label class="label">Descripción para Google (SEO)</label>
+        <input type="text" name="meta_descripcion" class="input" maxlength="200"
+               value="<%= municipio.meta_descripcion || '' %>"
+               placeholder="Aparece en los resultados de búsqueda">
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGEN Y COLOR -->
+  <div class="card">
+    <h3>Imagen y color</h3>
+    <p class="card-subtitle">El logo y color que identifican al portal</p>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Logo</label>
+        <div id="zona-logo" class="zona-imagen <%= municipio.logo_url ? 'tiene-imagen' : '' %>">
+          <% if (municipio.logo_url) { %>
+            <img src="<%= municipio.logo_url %>" alt="Logo" class="imagen-preview" id="logo-preview">
+            <button type="button" class="btn btn-sm btn-cambiar">Cambiar logo</button>
+          <% } else { %>
+            <div class="zona-imagen-vacia">
+              <span>📁</span>
+              <p>Subir logo<br><small>JPG o PNG (máx 5 MB)</small></p>
+            </div>
+          <% } %>
+          <input type="file" id="file-logo" accept="image/*" style="display:none;">
+        </div>
+        <input type="hidden" name="logo_url" id="logo-url" value="<%= municipio.logo_url || '' %>">
+      </div>
+
+      <div class="form-group">
+        <label class="label">Color principal</label>
+        <div class="color-picker-row">
+          <input type="color" name="color_principal" id="color-input"
+                 value="<%= municipio.color_principal || '#0F6E56' %>"
+                 class="color-picker">
+          <input type="text" id="color-text" class="input"
+                 value="<%= municipio.color_principal || '#0F6E56' %>"
+                 maxlength="7" pattern="^#[0-9A-Fa-f]{6}$">
+        </div>
+        <div class="color-preview" id="color-preview"
+             style="background: <%= municipio.color_principal || '#0F6E56' %>">
+          Vista previa del color
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATOS DE CONTACTO -->
+  <div class="card">
+    <h3>Datos de contacto</h3>
+    <p class="card-subtitle">Aparecerán en el footer del portal</p>
+
+    <div class="form-group">
+      <label class="label">Dirección</label>
+      <input type="text" name="direccion" class="input"
+             value="<%= municipio.direccion || '' %>"
+             placeholder="Ej: 25 de Mayo 123, Saujil">
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Teléfono</label>
+        <input type="text" name="telefono" class="input"
+               value="<%= municipio.telefono || '' %>"
+               placeholder="Ej: +54 3833 123-456">
+      </div>
+      <div class="form-group">
+        <label class="label">Email</label>
+        <input type="email" name="email" class="input"
+               value="<%= municipio.email || '' %>"
+               placeholder="contacto@municipio.gob.ar">
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPONSABLE -->
+  <div class="card">
+    <h3>Responsable del portal</h3>
+    <p class="card-subtitle">Intendente, candidato, legislador o titular</p>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Nombre</label>
+        <input type="text" name="responsable_nombre" class="input" maxlength="100"
+               value="<%= municipio.responsable_nombre || '' %>"
+               placeholder="Ej: Juan Pérez">
+      </div>
+      <div class="form-group">
+        <label class="label">Cargo</label>
+        <input type="text" name="responsable_cargo" class="input" maxlength="100"
+               value="<%= municipio.responsable_cargo || '' %>"
+               placeholder="Ej: Intendente">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="label">Foto del responsable (opcional)</label>
+      <div id="zona-foto" class="zona-imagen <%= municipio.responsable_foto_url ? 'tiene-imagen' : '' %>">
+        <% if (municipio.responsable_foto_url) { %>
+          <img src="<%= municipio.responsable_foto_url %>" alt="Foto" class="imagen-preview" id="foto-preview">
+          <button type="button" class="btn btn-sm btn-cambiar">Cambiar foto</button>
+        <% } else { %>
+          <div class="zona-imagen-vacia">
+            <span>👤</span>
+            <p>Subir foto</p>
+          </div>
+        <% } %>
+        <input type="file" id="file-foto" accept="image/*" style="display:none;">
+      </div>
+      <input type="hidden" name="responsable_foto_url" id="foto-url"
+             value="<%= municipio.responsable_foto_url || '' %>">
+    </div>
+  </div>
+
+  <!-- REDES SOCIALES -->
+  <div class="card">
+    <h3>Redes sociales</h3>
+    <p class="card-subtitle">Pegá las URLs completas (ej: https://facebook.com/...)</p>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Facebook</label>
+        <input type="url" name="facebook_url" class="input"
+               value="<%= municipio.facebook_url || '' %>"
+               placeholder="https://facebook.com/...">
+      </div>
+      <div class="form-group">
+        <label class="label">Instagram</label>
+        <input type="url" name="instagram_url" class="input"
+               value="<%= municipio.instagram_url || '' %>"
+               placeholder="https://instagram.com/...">
+      </div>
+      <div class="form-group">
+        <label class="label">Twitter / X</label>
+        <input type="url" name="twitter_url" class="input"
+               value="<%= municipio.twitter_url || '' %>"
+               placeholder="https://x.com/...">
+      </div>
+      <div class="form-group">
+        <label class="label">YouTube</label>
+        <input type="url" name="youtube_url" class="input"
+               value="<%= municipio.youtube_url || '' %>"
+               placeholder="https://youtube.com/@...">
+      </div>
+      <div class="form-group">
+        <label class="label">TikTok</label>
+        <input type="url" name="tiktok_url" class="input"
+               value="<%= municipio.tiktok_url || '' %>"
+               placeholder="https://tiktok.com/@...">
+      </div>
+      <div class="form-group">
+        <label class="label">WhatsApp</label>
+        <input type="text" name="whatsapp_numero" class="input"
+               value="<%= municipio.whatsapp_numero || '' %>"
+               placeholder="Ej: +54 9 3833 123456">
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="card">
+    <h3>Footer del portal</h3>
+    <p class="card-subtitle">Texto que aparece al pie del sitio</p>
+
+    <div class="form-group">
+      <label class="label">Texto del footer</label>
+      <textarea name="footer_texto" class="textarea" rows="3" maxlength="500"
+                placeholder="Ej: © 2026 Municipalidad de Saujil. Todos los derechos reservados."><%= municipio.footer_texto || '' %></textarea>
+    </div>
+  </div>
+
+  <!-- AVANZADO -->
+  <div class="card">
+    <h3>Avanzado</h3>
+    <p class="card-subtitle">Configuración técnica (opcional)</p>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="label">Google Analytics ID</label>
+        <input type="text" name="google_analytics_id" class="input"
+               value="<%= municipio.google_analytics_id || '' %>"
+               placeholder="G-XXXXXXXXXX">
+      </div>
+      <div class="form-group">
+        <label class="label">Sitio anterior (URL)</label>
+        <input type="url" name="sitio_anterior_url" class="input"
+               value="<%= municipio.sitio_anterior_url || '' %>"
+               placeholder="https://...">
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÓN GUARDAR -->
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-grande">💾 Guardar cambios</button>
+    <a href="/" target="_blank" class="btn">Ver portal público →</a>
+  </div>
+
+</form>
+
+<script src="/js/configuracion.js" defer></script>

@@ -1,0 +1,70 @@
+<div class="container">
+  <a href="/" class="back-link">← Volver al inicio</a>
+
+  <div class="boletin-publico-header">
+    <div class="seccion-header">
+      <h1 class="seccion-titulo-grande">📜 Boletín Oficial</h1>
+      <p class="seccion-subtitulo">Ordenanzas, decretos y resoluciones de <%= municipio.nombre %></p>
+      <div class="seccion-divisor"></div>
+    </div>
+  </div>
+
+  <div class="boletin-filtros-publico">
+    <form method="GET" action="/boletin" class="boletin-form-filtros">
+      <input type="text" name="q" class="input" placeholder="Buscar por número, asunto o palabra clave..." value="<%= busqueda %>">
+      <select name="tipo" class="select">
+        <option value="todos" <%= tipoActual === 'todos' ? 'selected' : '' %>>Todos los tipos</option>
+        <option value="ordenanza" <%= tipoActual === 'ordenanza' ? 'selected' : '' %>>Ordenanzas</option>
+        <option value="decreto" <%= tipoActual === 'decreto' ? 'selected' : '' %>>Decretos</option>
+        <option value="resolucion" <%= tipoActual === 'resolucion' ? 'selected' : '' %>>Resoluciones</option>
+        <option value="convocatoria" <%= tipoActual === 'convocatoria' ? 'selected' : '' %>>Convocatorias</option>
+        <option value="licitacion" <%= tipoActual === 'licitacion' ? 'selected' : '' %>>Licitaciones</option>
+      </select>
+      <select name="año" class="select">
+        <option value="todos" <%= añoActual === 'todos' ? 'selected' : '' %>>Todos los años</option>
+        <% años.forEach(function(a) { %>
+          <option value="<%= a %>" <%= añoActual == a ? 'selected' : '' %>><%= a %></option>
+        <% }); %>
+      </select>
+      <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+  </div>
+
+  <% if (documentos.length === 0) { %>
+    <div class="empty-state">
+      <h2>No se encontraron documentos</h2>
+      <p><% if (busqueda) { %>No hay resultados para tu búsqueda. Probá con otras palabras.<% } else { %>Aún no hay documentos publicados.<% } %></p>
+    </div>
+  <% } else { %>
+    <div class="boletin-publico-lista">
+      <% documentos.forEach(function(d) { %>
+        <article class="boletin-publico-row">
+          <div class="boletin-publico-icon">📄</div>
+          <div class="boletin-publico-body">
+            <div class="boletin-publico-meta">
+              <span class="boletin-publico-tipo tipo-<%= d.tipo %>"><%= d.tipo.toUpperCase() %></span>
+              <span class="boletin-publico-numero">Nº <%= d.numero %></span>
+              <% if (d.estado !== 'vigente') { %>
+                <span class="badge-estado-<%= d.estado %>"><%= d.estado %></span>
+              <% } %>
+            </div>
+            <h3 class="boletin-publico-asunto"><%= d.asunto %></h3>
+            <% if (d.descripcion) { %>
+              <p class="boletin-publico-desc"><%= d.descripcion %></p>
+            <% } %>
+            <div class="boletin-publico-footer">
+              <span class="boletin-publico-fecha">📅 <%= new Date(d.fecha_publicacion).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+              <% if (d.categoria) { %><span class="boletin-publico-cat"><%= d.categoria %></span><% } %>
+            </div>
+          </div>
+          <div class="boletin-publico-actions">
+            <a href="<%= d.archivo_url %>" target="_blank" rel="noopener" class="btn btn-primary">📄 Ver PDF</a>
+            <% if (d.archivo_tamaño) { %>
+              <small class="boletin-publico-size"><%= (d.archivo_tamaño / 1024).toFixed(0) %> KB</small>
+            <% } %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+</div>

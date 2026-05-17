@@ -1,0 +1,50 @@
+<div class="page-header listado-header">
+  <div>
+    <h1>Mensajes de vecinos</h1>
+    <p class="page-subtitle">Total: <%= contadores.todas %> mensajes</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <a href="?estado=todas" class="<%= estadoActual === 'todas' ? 'activo' : '' %>">Todas (<%= contadores.todas %>)</a>
+  <a href="?estado=nuevo" class="<%= estadoActual === 'nuevo' ? 'activo' : '' %>">Nuevos (<%= contadores.nuevo %>)</a>
+  <a href="?estado=leido" class="<%= estadoActual === 'leido' ? 'activo' : '' %>">Leídos (<%= contadores.leido %>)</a>
+  <a href="?estado=respondido" class="<%= estadoActual === 'respondido' ? 'activo' : '' %>">Respondidos (<%= contadores.respondido %>)</a>
+  <a href="?estado=archivado" class="<%= estadoActual === 'archivado' ? 'activo' : '' %>">Archivados (<%= contadores.archivado %>)</a>
+</div>
+
+<% if (formularios.length === 0) { %>
+  <div class="empty-state">
+    <h3>No hay mensajes en esta sección</h3>
+    <p>Cuando los vecinos te escriban desde el portal, aparecerán acá.</p>
+  </div>
+<% } else { %>
+  <div class="formularios-lista">
+    <% formularios.forEach(function(f) { %>
+      <a href="/admin/formularios/<%= f.id %>" class="formulario-row <%= f.estado === 'nuevo' ? 'nuevo' : '' %>">
+        <div class="formulario-tipo-icon tipo-<%= f.tipo %>">
+          <% if (f.tipo === 'reclamo') { %>⚠
+          <% } else if (f.tipo === 'sugerencia') { %>💡
+          <% } else if (f.tipo === 'consulta') { %>❓
+          <% } else { %>✉<% } %>
+        </div>
+        <div class="formulario-row-body">
+          <div class="formulario-row-meta">
+            <span class="badge badge-tipo-<%= f.tipo %>"><%= f.tipo %></span>
+            <span class="badge badge-<%= f.estado %>"><%= f.estado %></span>
+            <% if (f.barrio) { %>
+              <span class="formulario-barrio">📍 <%= f.barrio %></span>
+            <% } %>
+          </div>
+          <div class="formulario-row-asunto"><%= f.asunto %></div>
+          <div class="formulario-row-preview"><%= f.mensaje.slice(0, 120) %><%= f.mensaje.length > 120 ? '...' : '' %></div>
+          <div class="formulario-row-footer">
+            <span><strong><%= f.nombre %></strong></span>
+            <% if (f.email) { %><span>· <%= f.email %></span><% } %>
+            <span class="formulario-fecha"><%= new Date(f.created_at).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></span>
+          </div>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+<% } %>

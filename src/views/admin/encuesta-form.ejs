@@ -1,0 +1,158 @@
+<div class="page-header">
+  <div>
+    <a href="/admin/encuestas" class="back-link">← Volver al listado</a>
+    <h1><%= encuesta ? 'Editar encuesta' : 'Nueva encuesta' %></h1>
+  </div>
+</div>
+
+<form method="POST" action="<%= accion %>" class="form-encuesta">
+  <div class="form-grid">
+
+    <div class="form-main">
+
+      <div class="card">
+        <div class="form-group">
+          <label class="label">Pregunta *</label>
+          <input type="text" name="pregunta" class="input" required maxlength="300"
+                 placeholder="Ej: ¿Qué obra te gustaría que se priorice este año?"
+                 value="<%= encuesta ? encuesta.pregunta : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="label">Descripción (opcional)</label>
+          <textarea name="descripcion" class="textarea" rows="2" maxlength="500"
+                    placeholder="Contexto o explicación adicional"><%= encuesta ? encuesta.descripcion || '' : '' %></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Opciones de respuesta</h3>
+        <p class="card-subtitle">Mínimo 2 opciones. Podés agregar las que necesites.</p>
+
+        <div id="opciones-lista">
+          <% if (opciones && opciones.length > 0) { %>
+            <% opciones.forEach(function(o, i) { %>
+              <div class="opcion-row">
+                <input type="hidden" name="opciones_ids[]" value="<%= o.id %>">
+                <span class="opcion-numero"><%= i + 1 %></span>
+                <input type="text" name="opciones[]" class="input" required maxlength="200"
+                       value="<%= o.texto %>"
+                       placeholder="Opción <%= i + 1 %>">
+                <% if (o.votos > 0) { %>
+                  <span class="opcion-votos"><%= o.votos %> votos</span>
+                <% } else { %>
+                  <button type="button" class="btn btn-sm btn-quitar" onclick="quitarOpcion(this)">×</button>
+                <% } %>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <div class="opcion-row">
+              <input type="hidden" name="opciones_ids[]" value="">
+              <span class="opcion-numero">1</span>
+              <input type="text" name="opciones[]" class="input" required maxlength="200" placeholder="Opción 1">
+              <button type="button" class="btn btn-sm btn-quitar" onclick="quitarOpcion(this)">×</button>
+            </div>
+            <div class="opcion-row">
+              <input type="hidden" name="opciones_ids[]" value="">
+              <span class="opcion-numero">2</span>
+              <input type="text" name="opciones[]" class="input" required maxlength="200" placeholder="Opción 2">
+              <button type="button" class="btn btn-sm btn-quitar" onclick="quitarOpcion(this)">×</button>
+            </div>
+          <% } %>
+        </div>
+
+        <button type="button" class="btn" onclick="agregarOpcion()" style="margin-top: 12px;">+ Agregar opción</button>
+      </div>
+    </div>
+
+    <div class="form-side">
+
+      <div class="card">
+        <h3>Estado</h3>
+        <div class="form-group">
+          <select name="estado" class="select">
+            <option value="borrador" <%= !encuesta || encuesta.estado === 'borrador' ? 'selected' : '' %>>Borrador (no visible)</option>
+            <option value="activa" <%= encuesta && encuesta.estado === 'activa' ? 'selected' : '' %>>Activa (recibe votos)</option>
+            <option value="cerrada" <%= encuesta && encuesta.estado === 'cerrada' ? 'selected' : '' %>>Cerrada (solo lectura)</option>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" name="destacada" <%= encuesta && encuesta.destacada ? 'checked' : '' %>>
+          <span>Mostrar en home como destacada</span>
+        </label>
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border);">
+          <button type="submit" class="btn btn-primary btn-block">
+            <%= encuesta ? 'Guardar cambios' : 'Crear encuesta' %>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Configuración</h3>
+        <div class="form-group">
+          <label class="label">Tipo de votación</label>
+          <select name="tipo" class="select">
+            <option value="unica" <%= !encuesta || encuesta.tipo === 'unica' ? 'selected' : '' %>>Única (1 opción)</option>
+            <option value="multiple" <%= encuesta && encuesta.tipo === 'multiple' ? 'selected' : '' %>>Múltiple (varias opciones)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Mostrar resultados</label>
+          <select name="mostrar_resultados" class="select">
+            <option value="despues_votar" <%= !encuesta || encuesta.mostrar_resultados === 'despues_votar' ? 'selected' : '' %>>Después de votar</option>
+            <option value="siempre" <%= encuesta && encuesta.mostrar_resultados === 'siempre' ? 'selected' : '' %>>Siempre visibles</option>
+            <option value="al_cerrar" <%= encuesta && encuesta.mostrar_resultados === 'al_cerrar' ? 'selected' : '' %>>Solo al cerrar la encuesta</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Fechas (opcional)</h3>
+        <div class="form-group">
+          <label class="label">Inicia</label>
+          <input type="datetime-local" name="fecha_inicio" class="input"
+                 value="<%= encuesta && encuesta.fecha_inicio ? encuesta.fecha_inicio.slice(0, 16) : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="label">Cierra</label>
+          <input type="datetime-local" name="fecha_fin" class="input"
+                 value="<%= encuesta && encuesta.fecha_fin ? encuesta.fecha_fin.slice(0, 16) : '' %>">
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>
+
+<script>
+function agregarOpcion() {
+  const lista = document.getElementById('opciones-lista');
+  const total = lista.querySelectorAll('.opcion-row').length + 1;
+  const div = document.createElement('div');
+  div.className = 'opcion-row';
+  div.innerHTML = `
+    <input type="hidden" name="opciones_ids[]" value="">
+    <span class="opcion-numero">${total}</span>
+    <input type="text" name="opciones[]" class="input" required maxlength="200" placeholder="Opción ${total}">
+    <button type="button" class="btn btn-sm btn-quitar" onclick="quitarOpcion(this)">×</button>
+  `;
+  lista.appendChild(div);
+  div.querySelector('input[type="text"]').focus();
+}
+
+function quitarOpcion(btn) {
+  const lista = document.getElementById('opciones-lista');
+  if (lista.querySelectorAll('.opcion-row').length <= 2) {
+    alert('Debe haber al menos 2 opciones');
+    return;
+  }
+  btn.closest('.opcion-row').remove();
+  // Renumerar
+  lista.querySelectorAll('.opcion-row').forEach((row, i) => {
+    const num = row.querySelector('.opcion-numero');
+    if (num) num.textContent = i + 1;
+    const inp = row.querySelector('input[type="text"]');
+    if (inp) inp.placeholder = 'Opción ' + (i + 1);
+  });
+}
+</script>

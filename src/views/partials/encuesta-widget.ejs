@@ -1,0 +1,66 @@
+<%
+  const total = encuesta.opciones.reduce((s, o) => s + o.votos, 0);
+  let mostrarResultadosAhora = false;
+
+  if (encuesta.estado === 'cerrada') {
+    mostrarResultadosAhora = true;
+  } else if (encuesta.mostrar_resultados === 'siempre') {
+    mostrarResultadosAhora = true;
+  } else if (encuesta.mostrar_resultados === 'despues_votar' && yaVoto) {
+    mostrarResultadosAhora = true;
+  }
+
+  const claseWrapper = esCompacto ? 'encuesta-widget compacto' : 'encuesta-widget';
+%>
+
+<div class="<%= claseWrapper %>" data-encuesta-id="<%= encuesta.id %>" data-tipo="<%= encuesta.tipo %>">
+
+  <% if (esCompacto) { %>
+    <div class="encuesta-widget-header">
+      <span class="encuesta-tag">📊 Encuesta</span>
+      <span class="encuesta-widget-titulo"><%= encuesta.pregunta %></span>
+    </div>
+  <% } %>
+
+  <% if (mostrarResultadosAhora) { %>
+    <div class="encuesta-resultados">
+      <% encuesta.opciones.forEach(function(o) { %>
+        <% const pct = total > 0 ? Math.round(o.votos * 100 / total) : 0; %>
+        <div class="resultado-publico">
+          <div class="resultado-publico-top">
+            <span class="resultado-publico-texto"><%= o.texto %></span>
+            <span class="resultado-publico-pct"><%= pct %>%</span>
+          </div>
+          <div class="resultado-publico-track">
+            <div class="resultado-publico-fill" style="width: <%= pct %>%;"></div>
+          </div>
+          <div class="resultado-publico-votos"><%= o.votos %> voto<%= o.votos !== 1 ? 's' : '' %></div>
+        </div>
+      <% }); %>
+    </div>
+    <% if (yaVoto && encuesta.estado === 'activa') { %>
+      <p class="encuesta-mensaje encuesta-mensaje-ok">✓ Ya votaste en esta encuesta</p>
+    <% } %>
+  <% } else if (encuesta.estado !== 'activa') { %>
+    <p class="encuesta-mensaje">Esta encuesta no está activa.</p>
+  <% } else { %>
+    <form class="encuesta-form" data-encuesta-id="<%= encuesta.id %>" data-tipo="<%= encuesta.tipo %>">
+      <div class="encuesta-opciones">
+        <% encuesta.opciones.forEach(function(o) { %>
+          <label class="opcion-publica">
+            <input type="<%= encuesta.tipo === 'unica' ? 'radio' : 'checkbox' %>"
+                   name="opcion" value="<%= o.id %>" required>
+            <span class="opcion-publica-texto"><%= o.texto %></span>
+          </label>
+        <% }); %>
+      </div>
+      <button type="submit" class="btn-votar">Votar</button>
+      <p class="encuesta-mensaje encuesta-mensaje-error" style="display:none;"></p>
+    </form>
+  <% } %>
+
+  <% if (esCompacto && encuesta.estado === 'activa') { %>
+    <a href="/encuestas/<%= encuesta.slug %>" class="encuesta-widget-link">Ver encuesta completa →</a>
+  <% } %>
+
+</div>

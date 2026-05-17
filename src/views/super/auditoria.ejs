@@ -1,0 +1,49 @@
+<div class="super-page-header">
+  <div>
+    <h1>Auditoría</h1>
+    <p class="page-subtitle">Registro de actividad del sistema · Últimos 100 eventos</p>
+  </div>
+</div>
+
+<div class="super-card">
+  <% if (eventos.length === 0) { %>
+    <p class="empty-mini">Sin eventos registrados.</p>
+  <% } else { %>
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Admin</th>
+          <th>Acción</th>
+          <th>Municipio</th>
+          <th>Detalle</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% eventos.forEach(function(e) { %>
+          <tr>
+            <td style="font-size: 12px;"><%= new Date(e.created_at).toLocaleString('es-AR') %></td>
+            <td><%= e.admin_nombre || 'Sistema' %></td>
+            <td><span class="badge"><%= e.accion %></span></td>
+            <td>
+              <% if (e.municipio_slug) { %>
+                <a href="/super/municipios/<%= e.municipio_slug %>"><%= e.municipio_slug %></a>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+            <td style="font-size: 12px; color: var(--super-text-secondary);">
+              <% if (e.detalle) { try { %>
+                <%= JSON.stringify(JSON.parse(e.detalle)) %>
+              <% } catch(_) { %>
+                <%= e.detalle %>
+              <% } } %>
+            </td>
+            <td style="font-size: 11px; color: var(--super-text-tertiary); font-family: monospace;"><%= e.ip || '—' %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

@@ -1,0 +1,28 @@
+<div class="container nota-detalle">
+  <a href="/" class="back-link">← Volver al inicio</a>
+
+  <div class="encuesta-publica">
+    <div class="encuesta-publica-header">
+      <span class="encuesta-tag">📊 Encuesta</span>
+      <% if (encuesta.estado === 'cerrada') { %>
+        <span class="encuesta-tag encuesta-tag-cerrada">Cerrada</span>
+      <% } %>
+    </div>
+
+    <h1><%= encuesta.pregunta %></h1>
+    <% if (encuesta.descripcion) { %>
+      <p class="encuesta-descripcion"><%= encuesta.descripcion %></p>
+    <% } %>
+
+    <%- include('../partials/encuesta-widget', { encuesta, yaVoto, esCompacto: false }) %>
+
+    <div class="encuesta-meta">
+      <% if (encuesta.fecha_fin) { %>
+        <p>Cierra: <%= new Date(encuesta.fecha_fin).toLocaleString('es-AR') %></p>
+      <% } %>
+      <p><%= encuesta.total_votos %> votos · <%= encuesta.total_votantes %> votantes</p>
+    </div>
+  </div>
+</div>
+
+<script src="/js/encuesta.js" defer></script>
